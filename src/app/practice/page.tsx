@@ -1,0 +1,84 @@
+import React from 'react';
+import Link from 'next/link';
+import { PenTool, Target, Clock, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { ContentService } from '@/lib/services/contentService';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { StudentSidebar } from '@/components/navigation/StudentSidebar';
+
+export default async function PracticeCatalogPage() {
+  const exam = await ContentService.getExamBySlug('bihar-stet-2026');
+  const papers = exam ? await ContentService.getPapersByExamId(exam.id) : [];
+  const tests = papers[0] ? await ContentService.getTestsByPaperId(papers[0].id) : [];
+
+  return (
+    <div className="flex min-h-screen bg-slate-50/50">
+      <StudentSidebar className="hidden lg:flex" />
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+        <div>
+          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+            Practice & Test Series
+          </Badge>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-2">
+            Practice Center & Simulated Tests
+          </h1>
+          <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
+            Take timed chapter-wise diagnostic tests or attempt a full 150-mark simulated computer-based test (CBT) matching the Bihar STET 2026 pattern.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {tests.map((test) => {
+            const isFullLength = test.test_type === 'full_length';
+
+            return (
+              <Card
+                key={test.id}
+                className={isFullLength ? 'border-blue-300 bg-gradient-to-br from-blue-50/30 to-white shadow-sm' : ''}
+              >
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <Badge variant={isFullLength ? 'default' : 'secondary'} className="capitalize">
+                      {test.test_type.replace('_', ' ')}
+                    </Badge>
+                    <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" />
+                      {test.duration_minutes} Mins
+                    </span>
+                  </div>
+                  <CardTitle className="text-lg mt-2">{test.title}</CardTitle>
+                  <CardDescription>{test.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                    <div>
+                      <span className="block text-slate-400">Total Marks</span>
+                      <span className="font-bold text-slate-900 text-sm">{test.total_marks} Marks</span>
+                    </div>
+                    <div>
+                      <span className="block text-slate-400">Marking Rule</span>
+                      <span className="font-semibold text-emerald-700">+1 / 0 (No Negative)</span>
+                    </div>
+                    <div>
+                      <span className="block text-slate-400">Questions</span>
+                      <span className="font-semibold text-slate-900">{test.question_count} Qs</span>
+                    </div>
+                  </div>
+
+                  <Link href={`/tests/${test.id}`} className="block">
+                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+                      Start Test
+                      <ArrowRight className="h-4 w-4 ml-1.5" />
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </main>
+    </div>
+  );
+}
+
