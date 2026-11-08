@@ -106,7 +106,7 @@ export function SyllabusExplorerClient({
 
       {/* Paper Selector Tabs */}
       {papers.length > 1 && (
-        <div className="flex border-b border-slate-200 gap-2">
+        <div className="flex border-b border-slate-200 gap-2 overflow-x-auto scrollbar-none flex-nowrap -mx-1 px-1">
           {papers.map((p) => (
             <button
               key={p.id}
@@ -116,7 +116,7 @@ export function SyllabusExplorerClient({
                 if (firstSub) setSelectedSubjectId(firstSub.id);
               }}
               className={cn(
-                'px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer',
+                'px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer shrink-0',
                 selectedPaperId === p.id
                   ? 'border-blue-600 text-blue-600'
                   : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -212,14 +212,15 @@ export function SyllabusExplorerClient({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 sm:self-center pl-8 sm:pl-0">
+                    <div className="flex items-center gap-2 sm:self-center pl-8 sm:pl-0 w-full sm:w-auto">
                       <Link
                         href={`/chapters/${chapter.slug}`}
                         onClick={(e) => e.stopPropagation()}
+                        className="w-full sm:w-auto"
                       >
                         <Button
                           size="sm"
-                          className="bg-blue-600 hover:bg-blue-700 text-white text-xs h-8"
+                          className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white text-xs h-8"
                         >
                           Open Chapter Workspace
                           <ArrowRight className="h-3.5 w-3.5 ml-1" />

@@ -113,7 +113,7 @@ export function StetExamIntelligence() {
   };
 
   return (
-    <div className="space-y-8 bg-slate-950 text-slate-100 p-6 sm:p-8 rounded-2xl border border-slate-800 shadow-2xl">
+    <div className="space-y-8 bg-slate-950 text-slate-100 p-3.5 sm:p-6 lg:p-8 rounded-xl sm:rounded-2xl border border-slate-800 shadow-2xl">
       {/* Title Header */}
       <div className="border-b border-slate-800/80 pb-6">
         <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -128,31 +128,31 @@ export function StetExamIntelligence() {
             Higher Secondary (Classes 11–12)
           </Badge>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+        <h1 className="text-xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
           Bihar STET PYQ Intelligence & Weightage Analysis
         </h1>
-        <p className="text-sm sm:text-base text-slate-400 mt-2 max-w-3xl leading-relaxed">
+        <p className="text-xs sm:text-base text-slate-400 mt-2 max-w-3xl leading-relaxed">
           Aggregated empirical insights across all official BSEB STET examination papers. Direct paper-by-paper subject weightages, shifting trends, and recurring high-yield question topics.
         </p>
 
         {/* CuriousBytes 3-Tab Bar (matching Screenshot 1) */}
-        <div className="flex items-center gap-2 mt-6 border-b border-slate-800/80">
+        <div className="flex items-center gap-2 mt-6 border-b border-slate-800/80 overflow-x-auto scrollbar-none flex-nowrap -mx-1 px-1">
           <button
-            className="flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white border-b-2 border-rose-500 bg-rose-500/10"
+            className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-white border-b-2 border-rose-500 bg-rose-500/10 shrink-0"
           >
             <BarChart3 className="w-4 h-4 text-rose-400" />
             Analysis
           </button>
           <Link
             href="/notes"
-            className="flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition"
+            className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition shrink-0"
           >
             <BookOpen className="w-4 h-4 text-slate-400" />
             Short Notes
           </Link>
           <Link
             href="/pyq-explorer"
-            className="flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition"
+            className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition shrink-0"
           >
             <FileText className="w-4 h-4 text-slate-400" />
             Practice PYQs
@@ -161,41 +161,41 @@ export function StetExamIntelligence() {
       </div>
 
       {/* 4 Summary Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
-          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-5 hover:border-slate-700 transition">
+          <div className="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
             Official Shifts
-            <FileText className="w-4 h-4 text-blue-400" />
+            <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-400" />
           </div>
-          <div className="text-3xl font-extrabold text-white mt-2">5 Papers</div>
-          <p className="text-xs text-slate-400 mt-1">100% verified BSEB papers</p>
+          <div className="text-xl sm:text-3xl font-extrabold text-white mt-1.5 sm:mt-2">5 Papers</div>
+          <p className="text-[11px] sm:text-xs text-slate-400 mt-1">100% verified BSEB papers</p>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
-          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-5 hover:border-slate-700 transition">
+          <div className="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
             Analyzed Questions
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
           </div>
-          <div className="text-3xl font-extrabold text-white mt-2">749 Qs</div>
-          <p className="text-xs text-emerald-400 font-medium mt-1">Exact official answer keys</p>
+          <div className="text-xl sm:text-3xl font-extrabold text-white mt-1.5 sm:mt-2">749 Qs</div>
+          <p className="text-[11px] sm:text-xs text-emerald-400 font-medium mt-1">Exact official answer keys</p>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
-          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-5 hover:border-slate-700 transition">
+          <div className="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
             Core Disciplines
-            <Layers className="w-4 h-4 text-rose-400" />
+            <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400" />
           </div>
-          <div className="text-3xl font-extrabold text-white mt-2">8 Subjects</div>
-          <p className="text-xs text-slate-400 mt-1">CS, Pedagogy & General Skills</p>
+          <div className="text-xl sm:text-3xl font-extrabold text-white mt-1.5 sm:mt-2">8 Subjects</div>
+          <p className="text-[11px] sm:text-xs text-slate-400 mt-1">CS, Pedagogy & Skills</p>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
-          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-            Timeline Coverage
-            <Calendar className="w-4 h-4 text-amber-400" />
+        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-5 hover:border-slate-700 transition">
+          <div className="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+            Timeline
+            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
           </div>
-          <div className="text-3xl font-extrabold text-white mt-2">2023–2025</div>
-          <p className="text-xs text-slate-400 mt-1">+ 2019/2020 archives</p>
+          <div className="text-xl sm:text-3xl font-extrabold text-white mt-1.5 sm:mt-2">2023–2025</div>
+          <p className="text-[11px] sm:text-xs text-slate-400 mt-1">+ 2019/2020 archives</p>
         </div>
       </div>
 
@@ -305,8 +305,8 @@ export function StetExamIntelligence() {
           </p>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
+        <div className="overflow-x-auto -mx-2 px-2">
+          <table className="w-full min-w-[620px] text-xs text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider font-semibold">
                 <th className="py-3 px-4">Subject</th>
@@ -379,10 +379,10 @@ export function StetExamIntelligence() {
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800">
+          <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800 overflow-x-auto scrollbar-none flex-nowrap w-full sm:w-auto">
             <button
               onClick={() => setTopicFilter('all')}
-              className={`px-3 py-1 rounded text-xs font-medium transition ${
+              className={`px-3 py-1 rounded text-xs font-medium transition shrink-0 ${
                 topicFilter === 'all' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -390,7 +390,7 @@ export function StetExamIntelligence() {
             </button>
             <button
               onClick={() => setTopicFilter('cs')}
-              className={`px-3 py-1 rounded text-xs font-medium transition ${
+              className={`px-3 py-1 rounded text-xs font-medium transition shrink-0 ${
                 topicFilter === 'cs' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -398,7 +398,7 @@ export function StetExamIntelligence() {
             </button>
             <button
               onClick={() => setTopicFilter('art')}
-              className={`px-3 py-1 rounded text-xs font-medium transition ${
+              className={`px-3 py-1 rounded text-xs font-medium transition shrink-0 ${
                 topicFilter === 'art' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -406,7 +406,7 @@ export function StetExamIntelligence() {
             </button>
             <button
               onClick={() => setTopicFilter('other')}
-              className={`px-3 py-1 rounded text-xs font-medium transition ${
+              className={`px-3 py-1 rounded text-xs font-medium transition shrink-0 ${
                 topicFilter === 'other' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -416,8 +416,8 @@ export function StetExamIntelligence() {
         </div>
 
         {/* Topics Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+        <div className="overflow-x-auto -mx-2 px-2">
+          <table className="w-full min-w-[550px] text-xs text-left">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider font-semibold">
                 <th className="py-2.5 px-3 w-16">Rank</th>
