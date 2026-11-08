@@ -17,6 +17,7 @@ import {
   LogOut,
   Flame,
   Shield,
+  Award,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -67,9 +68,21 @@ export function Navbar() {
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium">
+        <nav className="hidden md:flex items-center gap-4 lg:gap-5 text-sm font-medium">
           {isPublicPage ? (
             <>
+              <Link
+                href="/bpsc-tre"
+                className={cn(
+                  'flex items-center gap-1.5 font-bold transition-colors px-2.5 py-1 rounded-md text-xs',
+                  pathname.startsWith('/bpsc-tre')
+                    ? 'bg-amber-100 text-amber-950 shadow-xs'
+                    : 'bg-amber-50 text-amber-800 hover:bg-amber-100'
+                )}
+              >
+                <Award className="w-3.5 h-3.5 text-amber-600" />
+                BPSC TRE 4.0
+              </Link>
               <Link href="/notes" className={cn('flex items-center gap-1.5 transition-colors', pathname.startsWith('/notes') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600')}>
                 <Flame className="w-4 h-4 text-rose-500 fill-rose-500" />
                 Short Notes
@@ -91,6 +104,18 @@ export function Navbar() {
                 className={pathname.startsWith('/dashboard') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600'}
               >
                 Dashboard
+              </Link>
+              <Link
+                href="/bpsc-tre"
+                className={cn(
+                  'flex items-center gap-1 font-bold transition-colors px-2 py-0.5 rounded text-xs',
+                  pathname.startsWith('/bpsc-tre')
+                    ? 'bg-amber-100 text-amber-950'
+                    : 'text-amber-700 hover:bg-amber-50 hover:text-amber-800'
+                )}
+              >
+                <Award className="w-3.5 h-3.5 text-amber-600" />
+                BPSC TRE 4.0
               </Link>
               <Link
                 href="/notes"
@@ -195,6 +220,21 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-slate-200 bg-white px-4 pt-2 pb-6 space-y-1 divide-y divide-slate-100 shadow-xl max-h-[calc(100vh-4rem)] overflow-y-auto">
           <div className="py-2 space-y-1">
+            <Link
+              href="/bpsc-tre"
+              onClick={() => setMobileMenuOpen(false)}
+              className={cn(
+                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold transition',
+                pathname.startsWith('/bpsc-tre')
+                  ? 'bg-amber-100 text-amber-950 shadow-xs'
+                  : 'bg-amber-50/80 text-amber-900 hover:bg-amber-100'
+              )}
+            >
+              <Award className="h-4 w-4 text-amber-600" />
+              <span>BPSC TRE 4.0 Portal (PGT CS)</span>
+              <span className="ml-auto text-[10px] bg-amber-200 text-amber-900 font-extrabold px-1.5 py-0.5 rounded">NEW</span>
+            </Link>
+
             <Link
               href="/notes"
               onClick={() => setMobileMenuOpen(false)}

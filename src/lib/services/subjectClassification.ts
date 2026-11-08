@@ -1,5 +1,6 @@
 import { Question } from '@/types/database';
 import { INITIAL_TOPICS, INITIAL_CHAPTERS } from './mockData';
+import { BPSC_TOPICS, BPSC_CHAPTERS } from './bpscTreData';
 
 export interface SubjectCategory {
   id: string;
@@ -77,14 +78,14 @@ export const SUBJECT_CATEGORIES: SubjectCategory[] = [
   },
 ];
 
-// Pre-build O(1) lookup tables
+// Pre-build O(1) lookup tables (combining STET & BPSC)
 const topicToChapterId: Record<string, string> = {};
-INITIAL_TOPICS.forEach((t) => {
+[...INITIAL_TOPICS, ...BPSC_TOPICS].forEach((t) => {
   topicToChapterId[t.id] = t.chapter_id;
 });
 
 const chapterIdToSlug: Record<string, string> = {};
-INITIAL_CHAPTERS.forEach((c) => {
+[...INITIAL_CHAPTERS, ...BPSC_CHAPTERS].forEach((c) => {
   chapterIdToSlug[c.id] = c.slug;
 });
 
@@ -99,16 +100,35 @@ export function getSubjectKeyForQuestion(q: Question): string {
   const slug = chapterIdToSlug[chapterId];
   if (!slug) return 'other-skills';
 
-  if (slug === 'os') return 'os';
-  if (slug === 'networks') return 'networks';
-  if (slug === 'dbms') return 'dbms';
-  if (slug === 'dsa') return 'dsa';
-  if (slug === 'coa') return 'coa';
-  if (slug === 'se-web') return 'se-web';
+  if (slug === 'os' || slug === 'bpsc-operating-systems') return 'os';
+  if (slug === 'networks' || slug === 'bpsc-computer-networks-security') return 'networks';
+  if (slug === 'dbms' || slug === 'bpsc-dbms-sql') return 'dbms';
+  if (
+    slug === 'dsa' ||
+    slug === 'bpsc-data-structures-algorithms' ||
+    slug === 'bpsc-oop-cpp-python' ||
+    slug === 'bpsc-emerging-trends-computing'
+  )
+    return 'dsa';
+  if (slug === 'coa' || slug === 'bpsc-coa-digital-logic') return 'coa';
+  if (slug === 'se-web' || slug === 'bpsc-software-eng-web') return 'se-web';
   if (['teaching-learning-process', 'blooms-taxonomy', 'teaching-methods', 'evaluation-assessment'].includes(slug)) {
     return 'art-of-teaching';
   }
-  if (['gk-bihar', 'evs', 'math-aptitude', 'logical-reasoning'].includes(slug)) {
+  if (
+    [
+      'gk-bihar',
+      'evs',
+      'math-aptitude',
+      'logical-reasoning',
+      'bpsc-elementary-math-reasoning',
+      'bpsc-general-science',
+      'bpsc-national-movement-bihar-history',
+      'bpsc-geography-environment',
+      'bpsc-general-english',
+      'bpsc-general-hindi',
+    ].includes(slug)
+  ) {
     return 'other-skills';
   }
   return 'other-skills';
@@ -134,6 +154,42 @@ export interface OfficialYearPaper {
 }
 
 export const OFFICIAL_YEAR_PAPERS: OfficialYearPaper[] = [
+  {
+    id: 'bpsc-tre-3-full',
+    year: 2024,
+    shiftTitle: 'BPSC TRE 3.0 (22-Jul-2024 PGT)',
+    shortLabel: 'TRE 3.0 (2024)',
+    durationMinutes: 150,
+    questionCount: 150,
+    isAuthentic: true,
+    statusBadge: 'BPSC 5-Option Master',
+    filterShiftPattern: 'TRE 3.0',
+    description: 'Official BPSC TRE 3.0 Higher Secondary (Classes 11–12) Computer Science paper held on 22 July 2024 with signature 5-option format and official final key.',
+  },
+  {
+    id: 'bpsc-tre-2-full',
+    year: 2023,
+    shiftTitle: 'BPSC TRE 2.0 (15-Dec-2023 PGT)',
+    shortLabel: 'TRE 2.0 (2023)',
+    durationMinutes: 150,
+    questionCount: 150,
+    isAuthentic: true,
+    statusBadge: 'BPSC 5-Option CBT',
+    filterShiftPattern: 'TRE 2.0',
+    description: 'Official BPSC TRE 2.0 PGT Computer Science paper held on 15 December 2023 with verified answer keys.',
+  },
+  {
+    id: 'bpsc-tre-1-full',
+    year: 2023,
+    shiftTitle: 'BPSC TRE 1.0 (26-Aug-2023 PGT)',
+    shortLabel: 'TRE 1.0 (2023)',
+    durationMinutes: 120,
+    questionCount: 120,
+    isAuthentic: true,
+    statusBadge: 'BPSC Inaugural Exam',
+    filterShiftPattern: 'TRE 1.0',
+    description: 'Official BPSC TRE 1.0 PGT Computer Science recruitment paper held on 26 August 2023.',
+  },
   {
     id: 'stet-2024-nov07-s1',
     year: 2024,

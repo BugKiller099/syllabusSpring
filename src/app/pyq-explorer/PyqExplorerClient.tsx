@@ -95,6 +95,24 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
   // 3. Shift Questions Pool
   const shiftQuestions = useMemo(() => {
     if (!selectedPaper) return [];
+    if (selectedPaper.filterShiftPattern === 'TRE 3.0') {
+      const list = initialQuestions.filter(
+        (q) => q.source?.exam_name?.includes('TRE 3.0') || q.source?.source_title?.includes('TRE 3.0')
+      );
+      if (list.length > 0) return list;
+    }
+    if (selectedPaper.filterShiftPattern === 'TRE 2.0') {
+      const list = initialQuestions.filter(
+        (q) => q.source?.exam_name?.includes('TRE 2.0') || q.source?.source_title?.includes('TRE 2.0')
+      );
+      if (list.length > 0) return list;
+    }
+    if (selectedPaper.filterShiftPattern === 'TRE 1.0') {
+      const list = initialQuestions.filter(
+        (q) => q.source?.exam_name?.includes('TRE 1.0') || q.source?.source_title?.includes('TRE 1.0')
+      );
+      if (list.length > 0) return list;
+    }
     if (selectedPaper.filterShiftPattern === '2020') {
       return initialQuestions.slice(0, 150);
     }
