@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Clock,
   ArrowRight,
+  Eye,
 } from 'lucide-react';
 import { Question, Subject, Chapter } from '@/types/database';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,8 @@ import {
   OfficialYearPaper,
 } from '@/lib/services/subjectClassification';
 import { TopicTestModal } from '@/components/notes/TopicTestModal';
+import { QuestionDetailModal } from '@/components/questions/QuestionDetailModal';
+import { StetExamIntelligence } from '@/components/analytics/StetExamIntelligence';
 import { cn } from '@/lib/utils';
 
 interface PyqExplorerClientProps {
@@ -44,12 +47,12 @@ interface PyqExplorerClientProps {
 }
 
 export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) {
-  // Navigation & Sub-tab State
-  const [activeSubTab, setActiveSubTab] = useState<'year' | 'subject'>('year');
+  // Navigation & Sub-tab State ('year' | 'subject' | 'analysis')
+  const [activeSubTab, setActiveSubTab] = useState<'year' | 'subject' | 'analysis'>('year');
 
   // Year-wise Test Selection State
   const [selectedShiftId, setSelectedShiftId] = useState<string>(OFFICIAL_YEAR_PAPERS[0].id);
-  const [browsingShiftQuestions, setBrowsingShiftQuestions] = useState<boolean>(false);
+  const [browsingShiftQuestions, setBrowsingShiftQuestions] = useState<boolean>(true);
 
   // Subject-wise Selection State
   // Pending selection is what the user clicks in the pill cloud
@@ -66,6 +69,9 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [expandedExplanations, setExpandedExplanations] = useState<Record<string, boolean>>({});
   const [bookmarkedQuestions, setBookmarkedQuestions] = useState<Record<string, boolean>>({});
+
+  // Question Detailed Analysis Modal State
+  const [selectedDetailQuestion, setSelectedDetailQuestion] = useState<Question | null>(null);
 
   // Subject Test Modal State
   const [isTestModalOpen, setIsTestModalOpen] = useState<boolean>(false);
@@ -219,13 +225,18 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
 
         {/* The 3 Main CuriousBytes Tabs (matching Screenshot 1, 4, 5) */}
         <div className="flex items-center gap-2 mt-6 border-b border-slate-800/80 overflow-x-auto scrollbar-none flex-nowrap -mx-1 px-1">
-          <Link
-            href="/analytics"
-            className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition shrink-0"
+          <button
+            onClick={() => setActiveSubTab('analysis')}
+            className={cn(
+              'flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition shrink-0',
+              activeSubTab === 'analysis'
+                ? 'text-white border-b-2 border-rose-500 bg-rose-500/10'
+                : 'text-slate-400 hover:text-white'
+            )}
           >
-            <BarChart3 className="w-4 h-4 text-slate-400" />
-            Analysis
-          </Link>
+            <BarChart3 className="w-4 h-4 text-rose-400" />
+            Analysis & Intelligence
+          </button>
           <Link
             href="/notes"
             className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition shrink-0"
@@ -234,7 +245,15 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
             Short Notes
           </Link>
           <button
-            className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-white border-b-2 border-rose-500 bg-rose-500/10 shrink-0"
+            onClick={() => {
+              if (activeSubTab === 'analysis') setActiveSubTab('year');
+            }}
+            className={cn(
+              'flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition shrink-0',
+              activeSubTab !== 'analysis'
+                ? 'text-white border-b-2 border-rose-500 bg-rose-500/10'
+                : 'text-slate-400 hover:text-white'
+            )}
           >
             <FileText className="w-4 h-4 text-rose-400" />
             Practice PYQs
@@ -243,14 +262,14 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
       </div>
 
       {/* ------------------------------------------------------------- */}
-      {/* 2. SUB-TABS SWITCHER (Screenshot 4 & 5)                       */}
+      {/* 2. SUB-TABS SWITCHER (Screenshot 4 & 5 + Analysis)            */}
       {/* ------------------------------------------------------------- */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-        <div className="inline-flex p-1 bg-slate-900 border border-slate-800 rounded-xl shadow-inner w-full sm:w-auto">
+        <div className="inline-flex p-1 bg-slate-900 border border-slate-800 rounded-xl shadow-inner w-full sm:w-auto overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveSubTab('year')}
             className={cn(
-              'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition',
+              'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition shrink-0',
               activeSubTab === 'year'
                 ? 'bg-rose-600 text-white shadow-md'
                 : 'text-slate-400 hover:text-white'
@@ -263,7 +282,7 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
           <button
             onClick={() => setActiveSubTab('subject')}
             className={cn(
-              'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition',
+              'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition shrink-0',
               activeSubTab === 'subject'
                 ? 'bg-rose-600 text-white shadow-md'
                 : 'text-slate-400 hover:text-white'
@@ -272,11 +291,24 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
             <Layers className="w-4 h-4" />
             Subject-wise
           </button>
+
+          <button
+            onClick={() => setActiveSubTab('analysis')}
+            className={cn(
+              'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition shrink-0',
+              activeSubTab === 'analysis'
+                ? 'bg-rose-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-white'
+            )}
+          >
+            <BarChart3 className="w-4 h-4" />
+            PYQ Deep Analytics
+          </button>
         </div>
 
         <div className="flex items-center gap-2 text-xs text-slate-400">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>BSEB CBT: <strong>+1.00</strong> / <strong>0.00 Neg</strong></span>
+          <span>BSEB & BPSC: <strong>+1.00</strong> / <strong>0.00 Neg</strong></span>
         </div>
       </div>
 
@@ -314,7 +346,7 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
                     key={paper.id}
                     onClick={() => {
                       setSelectedShiftId(paper.id);
-                      setBrowsingShiftQuestions(false);
+                      setBrowsingShiftQuestions(true);
                     }}
                     className={cn(
                       'p-2.5 sm:p-4 rounded-xl border text-center cursor-pointer transition flex flex-col items-center justify-between min-h-[90px] sm:min-h-[96px]',
@@ -481,6 +513,21 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
               </Button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ------------------------------------------------------------- */}
+      {/* 4B. VIEW C: PYQ DEEP ANALYTICS & INTELLIGENCE VIEW            */}
+      {/* ------------------------------------------------------------- */}
+      {activeSubTab === 'analysis' && (
+        <div className="animate-in fade-in duration-200">
+          <StetExamIntelligence
+            onNavigateToDeck={(subjKey) => {
+              setPendingSubjectKey(subjKey);
+              setLoadedSubjectKey(subjKey);
+              setActiveSubTab('subject');
+            }}
+          />
         </div>
       )}
 
@@ -705,18 +752,30 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
                       })}
                     </div>
 
-                    {/* Solution Toggle & Action Toolbar */}
+                    {/* Solution Toggle, Detailed Analysis & Action Toolbar */}
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => toggleExplanation(q.id)}
-                        className="w-full sm:w-auto text-xs border-slate-800 bg-slate-950 hover:bg-slate-800 text-rose-400 hover:text-rose-300 flex items-center justify-center gap-1.5 h-8"
-                      >
-                        <HelpCircle className="w-3.5 h-3.5" />
-                        <span>{isExplanationOpen ? 'Hide Solution' : 'Show Solution & Notes'}</span>
-                        {isExplanationOpen ? <ChevronUp className="w-3.5 h-3.5 ml-1" /> : <ChevronDown className="w-3.5 h-3.5 ml-1" />}
-                      </Button>
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => toggleExplanation(q.id)}
+                          className="w-full sm:w-auto text-xs border-slate-800 bg-slate-950 hover:bg-slate-800 text-rose-400 hover:text-rose-300 flex items-center justify-center gap-1.5 h-8"
+                        >
+                          <HelpCircle className="w-3.5 h-3.5" />
+                          <span>{isExplanationOpen ? 'Hide Solution' : 'Show Solution & Notes'}</span>
+                          {isExplanationOpen ? <ChevronUp className="w-3.5 h-3.5 ml-1" /> : <ChevronDown className="w-3.5 h-3.5 ml-1" />}
+                        </Button>
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedDetailQuestion(q)}
+                          className="w-full sm:w-auto text-xs border-indigo-900/80 bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-300 hover:text-white flex items-center justify-center gap-1.5 h-8"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-indigo-400" />
+                          <span>Detailed Analysis & Audit</span>
+                        </Button>
+                      </div>
 
                       <Link href="/mistake-notebook" className="w-full sm:w-auto">
                         <Button
@@ -787,6 +846,20 @@ export function PyqExplorerClient({ initialQuestions }: PyqExplorerClientProps) 
           questions={displayedQuestions}
         />
       )}
+
+      {/* ------------------------------------------------------------- */}
+      {/* 7. QUESTION DETAILED ANALYSIS MODAL                           */}
+      {/* ------------------------------------------------------------- */}
+      <QuestionDetailModal
+        question={selectedDetailQuestion}
+        isOpen={Boolean(selectedDetailQuestion)}
+        onClose={() => setSelectedDetailQuestion(null)}
+        isBookmarked={Boolean(bookmarkedQuestions[selectedDetailQuestion?.id || ''])}
+        onBookmarkToggle={toggleBookmark}
+        onTakeTopicTest={() => {
+          setIsTestModalOpen(true);
+        }}
+      />
     </div>
   );
 }
