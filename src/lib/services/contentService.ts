@@ -458,13 +458,13 @@ export class ContentService {
   static async getQuestionsForTest(testId: string): Promise<Question[]> {
     const allPublished = await this.getQuestions();
 
-    // BPSC TRE Shift Tests
+    // BPSC TRE Shift Tests (Strictly Class 11-12 PGT Computer Science — 80 Core CS Qs each)
     if (testId === 'bpsc-tre-3-full') {
-      const list = allPublished.filter((q) => q.source?.exam_name?.includes('TRE 3.0') || q.source?.year === 2024);
+      const list = allPublished.filter((q) => q.source?.exam_name?.includes('TRE 3.0'));
       if (list.length > 0) return list;
     }
     if (testId === 'bpsc-tre-2-full') {
-      const list = allPublished.filter((q) => q.source?.exam_name?.includes('TRE 2.0') || q.source?.year === 2023);
+      const list = allPublished.filter((q) => q.source?.exam_name?.includes('TRE 2.0'));
       if (list.length > 0) return list;
     }
     if (testId === 'bpsc-tre-1-full') {

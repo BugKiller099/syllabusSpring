@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   GraduationCap,
@@ -25,6 +25,8 @@ import {
   Flame,
   Clock,
   Zap,
+  Eye,
+  Search,
 } from 'lucide-react';
 import { Exam, ExamPaper, Subject, Chapter, Question, RevisionNote, Test } from '@/types/database';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +34,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { QuestionCard } from '@/components/questions/QuestionCard';
+import { QuestionDetailModal } from '@/components/questions/QuestionDetailModal';
 import { MarkdownView } from '@/components/ui/markdown-view';
 import { cn } from '@/lib/utils';
 
@@ -56,10 +59,52 @@ export function BpscTreHubClient({
 }: BpscTreHubClientProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'scheme' | 'pyqs' | 'sandbox' | 'weightage' | 'notes'>('overview');
   const [sandboxQuestionIndex, setSandboxQuestionIndex] = useState(0);
+  const [sandboxCycle, setSandboxCycle] = useState<'all' | 'tre3' | 'tre2' | 'tre1' | 'traps'>('all');
+  const [sandboxSearch, setSandboxSearch] = useState('');
+  const [selectedDetailQuestion, setSelectedDetailQuestion] = useState<Question | null>(null);
   const [activePartFilter, setActivePartFilter] = useState<'all' | 'part1' | 'part2' | 'part3'>('all');
   const [selectedNote, setSelectedNote] = useState<RevisionNote | null>(notes[0] || null);
 
-  const currentSandboxQuestion = questions[sandboxQuestionIndex] || questions[0];
+  const cycleCounts = useMemo(() => {
+    const tre3 = questions.filter((q) => q.source?.exam_name?.includes('TRE 3.0')).length;
+    const tre2 = questions.filter((q) => q.source?.exam_name?.includes('TRE 2.0')).length;
+    const tre1 = questions.filter((q) => q.source?.exam_name?.includes('TRE 1.0')).length;
+    const traps = questions.filter((q) =>
+      q.options?.some((o) => o.is_correct && (o.option_key === 'D' || o.option_key === 'E'))
+    ).length;
+    return { all: questions.length, tre3, tre2, tre1, traps };
+  }, [questions]);
+
+  const filteredSandboxQuestions = useMemo(() => {
+    return questions.filter((q) => {
+      if (sandboxCycle === 'tre3' && !q.source?.exam_name?.includes('TRE 3.0')) return false;
+      if (sandboxCycle === 'tre2' && !q.source?.exam_name?.includes('TRE 2.0')) return false;
+      if (sandboxCycle === 'tre1' && !q.source?.exam_name?.includes('TRE 1.0')) return false;
+      if (
+        sandboxCycle === 'traps' &&
+        !q.options?.some((o) => o.is_correct && (o.option_key === 'D' || o.option_key === 'E'))
+      ) {
+        return false;
+      }
+      if (sandboxSearch.trim()) {
+        const term = sandboxSearch.toLowerCase();
+        const inText = q.question_text.toLowerCase().includes(term);
+        const inOpts = q.options?.some((o) => o.option_text.toLowerCase().includes(term));
+        if (!inText && !inOpts) return false;
+      }
+      return true;
+    });
+  }, [questions, sandboxCycle, sandboxSearch]);
+
+  const safeIndex = Math.min(sandboxQuestionIndex, Math.max(0, filteredSandboxQuestions.length - 1));
+  const currentSandboxQuestion = filteredSandboxQuestions[safeIndex] || null;
+
+  const openCycleInSandbox = (cycle: 'tre3' | 'tre2' | 'tre1') => {
+    setSandboxCycle(cycle);
+    setSandboxSearch('');
+    setSandboxQuestionIndex(0);
+    setActiveTab('sandbox');
+  };
 
   return (
     <div className="space-y-8">
@@ -502,12 +547,20 @@ export function BpscTreHubClient({
                     <span className="text-emerald-400 font-semibold">Official Final Key (Sets E–H)</span>
                   </div>
                 </div>
-                <Link href="/pyq-explorer" className="block">
-                  <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs">
-                    Practice TRE 3.0 PYQs
-                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    onClick={() => openCycleInSandbox('tre3')}
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
+                  >
+                    80 CS Qs Sandbox
                   </Button>
-                </Link>
+                  <Link href="/tests/bpsc-tre-3-full" className="block">
+                    <Button variant="outline" className="w-full border-slate-700 hover:bg-slate-800 text-slate-200 text-xs">
+                      Timed Test
+                      <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
               </CardContent>
             </Card>
 
@@ -520,7 +573,7 @@ export function BpscTreHubClient({
                 </div>
                 <CardTitle className="text-lg font-bold text-white mt-2">BPSC TRE 2.0 (2023)</CardTitle>
                 <CardDescription className="text-xs text-slate-400">
-                  Held on 15 Dec 2023. PGT Computer Science (150 Questions: 30 Lang + 40 GS + 80 CS).
+                  Held on 15 Dec 2023. PGT Class 11–12 Computer Science (80 Core CS Qs extracted &amp; verified).
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -535,15 +588,23 @@ export function BpscTreHubClient({
                   </div>
                   <div className="flex justify-between text-slate-400">
                     <span>Answer Key:</span>
-                    <span className="text-emerald-400 font-semibold">Official Verified Key</span>
+                    <span className="text-emerald-400 font-semibold">Verified 80/80 CS Key</span>
                   </div>
                 </div>
-                <Link href="/pyq-explorer" className="block">
-                  <Button variant="outline" className="w-full border-slate-700 hover:bg-slate-800 text-slate-200 text-xs">
-                    Practice TRE 2.0 PYQs
-                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    onClick={() => openCycleInSandbox('tre2')}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs"
+                  >
+                    80 CS Qs Sandbox
                   </Button>
-                </Link>
+                  <Link href="/tests/bpsc-tre-2-full" className="block">
+                    <Button variant="outline" className="w-full border-slate-700 hover:bg-slate-800 text-slate-200 text-xs">
+                      Timed Test
+                      <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
               </CardContent>
             </Card>
 
@@ -556,7 +617,7 @@ export function BpscTreHubClient({
                 </div>
                 <CardTitle className="text-lg font-bold text-white mt-2">BPSC TRE 1.0 (2023)</CardTitle>
                 <CardDescription className="text-xs text-slate-400">
-                  Held on 26 Aug 2023. Inaugural recruitment exam (120 Questions: 40 GS + 80 CS).
+                  Held on 26 Aug 2023. Inaugural Class 11–12 PGT exam (80 Core CS Qs extracted &amp; verified).
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -574,12 +635,20 @@ export function BpscTreHubClient({
                     <span className="text-emerald-400 font-semibold">Official Final Key (Series A–D)</span>
                   </div>
                 </div>
-                <Link href="/pyq-explorer" className="block">
-                  <Button variant="outline" className="w-full border-slate-700 hover:bg-slate-800 text-slate-200 text-xs">
-                    Practice TRE 1.0 PYQs
-                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    onClick={() => openCycleInSandbox('tre1')}
+                    className="w-full bg-amber-600 hover:bg-amber-700 text-white text-xs"
+                  >
+                    80 CS Qs Sandbox
                   </Button>
-                </Link>
+                  <Link href="/tests/bpsc-tre-1-full" className="block">
+                    <Button variant="outline" className="w-full border-slate-700 hover:bg-slate-800 text-slate-200 text-xs">
+                      Timed Test
+                      <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -588,7 +657,7 @@ export function BpscTreHubClient({
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>All 6 official PDF files parsed and audited. Integrity verified with 0 corrupted files.</span>
+              <span>All 3 official Class 11–12 PGT CS papers + 2 Official Final Answer Keys audited (240/240 Core CS Questions extracted).</span>
             </div>
             <span className="text-slate-500 font-mono text-[11px]">pyq_folder/Bpsetre4/verification_report.json</span>
           </div>
@@ -596,73 +665,146 @@ export function BpscTreHubClient({
       )}
 
       {/* ========================================================================= */}
-      {/* 6. TAB 4: 5-OPTION MCQ SANDBOX */}
+      {/* 6. TAB 4: 5-OPTION MCQ SANDBOX (ALL 240 CLASS 11-12 CS PYQs) */}
       {/* ========================================================================= */}
       {activeTab === 'sandbox' && (
-        <div className="space-y-6">
-          <div className="border-b border-slate-800 pb-4">
+        <div className="space-y-5">
+          <div className="border-b border-slate-800 pb-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold text-white flex items-center gap-2">
                   <Terminal className="w-5 h-5 text-purple-400" />
-                  5-Option Interactive CBT Practice Sandbox
+                  5-Option Interactive CBT Practice Sandbox (240 Class 11–12 CS PYQs)
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                  Experience BPSC’s signature 5-choice mechanics in real-time. Notice how Options D and E completely alter elimination tactics.
+                  All 240 authentic Class 11–12 Core Computer Science questions from TRE 1.0, TRE 2.0, and TRE 3.0 with verified keys.
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={sandboxQuestionIndex === 0}
+                  disabled={safeIndex === 0}
                   onClick={() => setSandboxQuestionIndex((prev) => Math.max(0, prev - 1))}
                   className="border-slate-800 text-xs"
                 >
                   Previous
                 </Button>
                 <span className="text-xs text-slate-400 px-2 font-mono">
-                  {sandboxQuestionIndex + 1} / {questions.length}
+                  {filteredSandboxQuestions.length > 0 ? safeIndex + 1 : 0} / {filteredSandboxQuestions.length}
                 </span>
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={sandboxQuestionIndex === questions.length - 1}
-                  onClick={() => setSandboxQuestionIndex((prev) => Math.min(questions.length - 1, prev + 1))}
+                  disabled={safeIndex >= filteredSandboxQuestions.length - 1}
+                  onClick={() =>
+                    setSandboxQuestionIndex((prev) =>
+                      Math.min(Math.max(0, filteredSandboxQuestions.length - 1), prev + 1)
+                    )
+                  }
                   className="border-slate-800 text-xs"
                 >
                   Next
                 </Button>
               </div>
             </div>
+
+            {/* Cycle Filter Pills + Search */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    ['all', `All 11–12 CS (${cycleCounts.all})`],
+                    ['tre3', `TRE 3.0 (${cycleCounts.tre3})`],
+                    ['tre2', `TRE 2.0 (${cycleCounts.tre2})`],
+                    ['tre1', `TRE 1.0 (${cycleCounts.tre1})`],
+                    ['traps', `Option D/E Traps (${cycleCounts.traps})`],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => {
+                      setSandboxCycle(key);
+                      setSandboxQuestionIndex(0);
+                    }}
+                    className={cn(
+                      'px-3 py-1.5 rounded-lg text-xs font-semibold border transition',
+                      sandboxCycle === key
+                        ? key === 'traps'
+                          ? 'bg-rose-600 text-white border-rose-500 shadow'
+                          : 'bg-purple-600 text-white border-purple-500 shadow'
+                        : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full md:w-64">
+                <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-500" />
+                <input
+                  type="text"
+                  value={sandboxSearch}
+                  onChange={(e) => {
+                    setSandboxSearch(e.target.value);
+                    setSandboxQuestionIndex(0);
+                  }}
+                  placeholder="Search 240 CS PYQs..."
+                  className="w-full rounded-lg border border-slate-800 bg-slate-900 pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Question Selector Mini Strip */}
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 -mx-1 px-1">
-            {questions.map((q, idx) => (
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 -mx-1 px-1">
+            {filteredSandboxQuestions.map((q, idx) => (
               <button
                 key={q.id}
                 onClick={() => setSandboxQuestionIndex(idx)}
                 className={cn(
-                  'h-8 px-3 rounded-lg text-xs font-bold transition-all shrink-0 border',
-                  sandboxQuestionIndex === idx
+                  'h-8 px-2.5 rounded-lg text-xs font-bold transition-all shrink-0 border',
+                  safeIndex === idx
                     ? 'bg-purple-600 text-white border-purple-500 shadow-md ring-1 ring-purple-400'
                     : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
                 )}
               >
-                Q{idx + 1} • {q.source?.original_question_number ? `TRE Q#${q.source.original_question_number}` : ''}
+                Q{idx + 1} • {q.source?.original_question_number ? `#${q.source.original_question_number}` : ''}
               </button>
             ))}
           </div>
 
-          {/* Interactive Question Card */}
-          {currentSandboxQuestion && (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-2 sm:p-4 text-slate-900">
-              <QuestionCard
-                question={currentSandboxQuestion}
-                mode="practice"
-                showExplanationImmediately={false}
-              />
+          {/* Interactive Question Card + Detailed Audit Trigger */}
+          {currentSandboxQuestion ? (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs text-slate-400">
+                  Showing <strong className="text-white">{currentSandboxQuestion.source?.source_title}</strong> • Original Q#
+                  {currentSandboxQuestion.source?.original_question_number}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSelectedDetailQuestion(currentSandboxQuestion)}
+                  className="text-xs border-indigo-800 bg-indigo-950/50 hover:bg-indigo-900/70 text-indigo-300 hover:text-white h-8 flex items-center gap-1.5"
+                >
+                  <Eye className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>Detailed Analysis &amp; Audit</span>
+                </Button>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-2 sm:p-4 text-slate-900">
+                <QuestionCard
+                  key={currentSandboxQuestion.id}
+                  question={currentSandboxQuestion}
+                  mode="practice"
+                  showExplanationImmediately={false}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-800 p-10 text-center text-xs text-slate-400">
+              No questions matched &ldquo;{sandboxSearch}&rdquo;. Try clearing your search filter.
             </div>
           )}
 
@@ -801,6 +943,13 @@ export function BpscTreHubClient({
           </div>
         </div>
       )}
+
+      {/* Detailed Analysis & Audit Modal for any BPSC 11–12 CS PYQ */}
+      <QuestionDetailModal
+        question={selectedDetailQuestion}
+        isOpen={Boolean(selectedDetailQuestion)}
+        onClose={() => setSelectedDetailQuestion(null)}
+      />
     </div>
   );
 }
