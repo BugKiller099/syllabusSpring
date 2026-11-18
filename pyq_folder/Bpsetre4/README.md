@@ -9,8 +9,9 @@ This archive contains 100% verified authentic Bihar Public Service Commission (B
 | **BPSC TRE 1.0** | Final Key | 26/2023 | 26-Aug-2023 | 3 | `BPSC-TRE-1.0-PGT-Computer-Science-Final-Answer-Key-2023.pdf` | Official Final Answer Key across Series A, B, C, D (Q1–Q120) |
 | **BPSC TRE 2.0** | PGT (11–12) | 27/2023 | 15-Dec-2023 | 48 | `BPSC-TRE-2.0-PGT-Computer-Science-Paper-Held-On-15-Dec-2023.pdf` | Complete 150 Qs: Part I (Lang 30) + Part II (GS 40) + Part III (CS 80) |
 | **BPSC TRE 2.0** | TGT (9–10) | 27/2023 | 08-Dec-2023 | 48 | `BPSC-TRE-2.0-TGT-Computer-Science-Paper-Held-On-08-Dec-2023.pdf` | Complete 150 Qs: Part I (Lang 30) + Part II (GS 40) + Part III (CS 80) |
-| **BPSC TRE 3.0** | PGT (11–12) | 22/2024 | 22-Jul-2024 | 48 | `BPSC-TRE-3.0-PGT-Computer-Science-Paper-Held-On-22-Jul-2024.pdf` | Complete 150 Qs: Part I (Lang 30) + Part II (GS 40) + Part III (CS 80) |
-| **BPSC TRE 3.0** | Final Key | 22/2024 | 22-Jul-2024 | 4 | `BPSC-TRE-3.0-Computer-Science-Final-Answer-Key-2024.pdf` | Official Final Answer Key across Sets E, F, G, H (Q1–Q150) |
+| **BPSC TRE 3.0** | PGT (11–12) | 22/2024 | 22-Jul-2024 (Shift 1) | 48 | `BPSC-TRE-3.0-PGT-Computer-Science-Paper-Held-On-22-Jul-2024.pdf` | Complete 150 Qs: Part I (Lang 30) + Part II (GS 40) + Part III (CS 80) |
+| **BPSC TRE 3.0** | TGT / 6–10 (SC/ST Welfare) | 22/2024 | 22-Jul-2024 (Shift 2) | 48 | `BPSC-TRE-3.0-Class-6-10-Computer-Science-Paper-Held-On-22-Jul-2024-Shift-2.pdf` | Complete 150 Qs: Part I (Lang 30) + Part II (GS 40) + Part III (Computer 80, Booklet `12/MAV/M-2024-16/S-416-I`) |
+| **BPSC TRE 3.0** | Final Key (PGT) | 22/2024 | 22-Jul-2024 | 4 | `BPSC-TRE-3.0-Computer-Science-Final-Answer-Key-2024.pdf` | Official Final Answer Key across Sets E, F, G, H (Q1–Q150) |
 
 ### Key Examination Audit Facts:
 1. **Option Format**: Every question across all papers uses BPSC's signature **5-option structure**:

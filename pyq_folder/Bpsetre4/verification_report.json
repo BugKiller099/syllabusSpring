@@ -1,5 +1,17 @@
 [
   {
+    "file": "BPSC-TRE-1.0-PGT-Computer-Science-Final-Answer-Key-2023.pdf",
+    "sizeKb": "893.1",
+    "pages": 3,
+    "chars": 3941,
+    "hasBpsc": true,
+    "hasTre": false,
+    "hasCS": true,
+    "hasOptionD": false,
+    "hasOptionE": false,
+    "sampleQ": "Answer Key / Summary"
+  },
+  {
     "file": "BPSC-TRE-1.0-PGT-Computer-Science-Paper-Held-On-26-Aug-2023.pdf",
     "sizeKb": "593.3",
     "pages": 48,
@@ -10,18 +22,6 @@
     "hasOptionD": true,
     "hasOptionE": true,
     "sampleQ": "118. C++ programming ^mfm Ho$ ~mao _| {ZÂZ{b{IV _| go H$m°Z-gm H$WZ ghr h°? (A) In C++, both the static and dynamic types checking are allowed. (B) In C++, member function are allowed to be of the typ"
-  },
-  {
-    "file": "BPSC-TRE-1.0-PGT-Computer-Science-Question-Booklet-Series.pdf",
-    "sizeKb": "893.1",
-    "pages": 3,
-    "chars": 3941,
-    "hasBpsc": true,
-    "hasTre": false,
-    "hasCS": true,
-    "hasOptionD": false,
-    "hasOptionE": false,
-    "sampleQ": "Answer Key / Summary"
   },
   {
     "file": "BPSC-TRE-2.0-PGT-Computer-Science-Paper-Held-On-15-Dec-2023.pdf",
@@ -48,31 +48,19 @@
     "sampleQ": "149. Hß$fl`yQ>a ZoQ>dH©$ _| AßVa-‡{H´$`m gßMma ‡dmh Ho$ g_mnZ q~Xw H$mo _____ H$hm OmVm h°ü& (A) socket (B) pipe (C) port (D) Cn`w©∫$ _| go EH$ go A{YH$ (E) Cn`w©∫$ _| go H$moB© Zht"
   },
   {
-    "file": "BPSC-TRE-3.0-Computer-Science-Class-11-12-Question-Paper-2024.pdf",
-    "sizeKb": "1892.0",
-    "pages": 11,
-    "chars": 401,
-    "hasBpsc": true,
+    "file": "BPSC-TRE-3.0-Class-6-10-Computer-Science-Paper-Held-On-22-Jul-2024-Shift-2.pdf",
+    "sizeKb": "1104.4",
+    "pages": 48,
+    "chars": 84713,
+    "hasBpsc": false,
     "hasTre": true,
     "hasCS": true,
-    "hasOptionD": false,
-    "hasOptionE": false,
-    "sampleQ": "Answer Key / Summary"
+    "hasOptionD": true,
+    "hasOptionE": true,
+    "sampleQ": "150. {ZåZ{b{IV ‘| go H$m¡Z DBMS H$s Cn¶mo{JVm Zht h¡? (A) Backup (B) Data Loading (C) Process Organization (D) More than one of the above (E) None of the above www.prepp.in --"
   },
   {
     "file": "BPSC-TRE-3.0-Computer-Science-Final-Answer-Key-2024.pdf",
-    "sizeKb": "700.0",
-    "pages": 4,
-    "chars": 6732,
-    "hasBpsc": false,
-    "hasTre": false,
-    "hasCS": true,
-    "hasOptionD": false,
-    "hasOptionE": false,
-    "sampleQ": "Answer Key / Summary"
-  },
-  {
-    "file": "BPSC-TRE-3.0-PGT-Computer-Science-Paper-And-Answer-Key-2024.pdf",
     "sizeKb": "700.0",
     "pages": 4,
     "chars": 6732,
