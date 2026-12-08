@@ -1,31 +1,52 @@
 import React from 'react';
 import Link from 'next/link';
-import { PenTool, Target, Clock, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Clock, ArrowRight } from 'lucide-react';
 import { ContentService } from '@/lib/services/contentService';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { StudentSidebar } from '@/components/navigation/StudentSidebar';
 
-export default async function PracticeCatalogPage() {
-  const exam = await ContentService.getExamBySlug('bihar-stet-2026');
+export default async function PracticeCatalogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ exam?: string }>;
+}) {
+  const sp = await searchParams;
+  const activeSlug = sp.exam || 'ugc-net';
+  const exam =
+    (await ContentService.getExamBySlug(activeSlug)) ||
+    (await ContentService.getExamBySlug('bihar-stet-2026'));
   const papers = exam ? await ContentService.getPapersByExamId(exam.id) : [];
   const tests = papers[0] ? await ContentService.getTestsByPaperId(papers[0].id) : [];
+  const isNet = exam?.slug === 'ugc-net';
 
   return (
     <div className="flex min-h-screen bg-slate-50/50">
       <StudentSidebar className="hidden lg:flex" />
       <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-        <div>
-          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-            Practice & Test Series
-          </Badge>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-2">
-            Practice Center & Simulated Tests
-          </h1>
-          <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-            Take timed chapter-wise diagnostic tests or attempt a full 150-mark simulated computer-based test (CBT) matching the Bihar STET 2026 pattern.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+              Practice & Test Series
+            </Badge>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-2">
+              {exam?.name || 'Practice Center'} — Simulated Tests
+            </h1>
+            <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
+              {isNet
+                ? 'Attempt timed UGC NET Paper 1 diagnostic tests and full split-pane CBT simulations with verified keys and zero negative marking.'
+                : 'Take timed chapter-wise diagnostic tests or simulated computer-based tests (CBT).'}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link href="/practice?exam=ugc-net">
+              <Button variant={isNet ? 'default' : 'outline'} size="sm">UGC NET Paper 1</Button>
+            </Link>
+            <Link href="/practice?exam=bihar-stet-2026">
+              <Button variant={!isNet ? 'default' : 'outline'} size="sm">Bihar STET 2026</Button>
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -58,11 +79,13 @@ export default async function PracticeCatalogPage() {
                     </div>
                     <div>
                       <span className="block text-slate-400">Marking Rule</span>
-                      <span className="font-semibold text-emerald-700">+1 / 0 (No Negative)</span>
+                      <span className="font-semibold text-emerald-700">
+                        {isNet ? '+2 / 0 (No Negative)' : '+1 / 0 (No Negative)'}
+                      </span>
                     </div>
                     <div>
                       <span className="block text-slate-400">Questions</span>
-                      <span className="font-semibold text-slate-900">{test.question_count} Qs</span>
+                      <span className="font-semibold text-slate-900">{test.question_count ?? 15} Qs</span>
                     </div>
                   </div>
 
@@ -81,4 +104,3 @@ export default async function PracticeCatalogPage() {
     </div>
   );
 }
-

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -38,7 +38,6 @@ export async function middleware(request: NextRequest) {
       user = data?.user;
 
       if (user) {
-        // Fetch role from profiles table
         const { data: profile } = await supabase
           .from('profiles')
           .select('role')
@@ -47,15 +46,14 @@ export async function middleware(request: NextRequest) {
         userRole = profile?.role || (user.email?.includes('admin') ? 'admin' : 'student');
       }
     } catch {
-      // In offline / network jitter fallback to demo mode if cookie exists
+      // Fallback safely when offline / unconfigured
     }
   }
 
-  // Determine effective authentication status and role
   const isAuthenticated = !!user || !!demoRole;
   const effectiveRole = userRole || demoRole || (user ? 'student' : null);
 
-  // Protect Admin routes
+  // Protect Admin CMS routes
   if (pathname.startsWith('/admin')) {
     if (!isAuthenticated) {
       const url = request.nextUrl.clone();
@@ -71,7 +69,22 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Protect student private routes (personal user state)
+  // Protect Mentor Cohort routes (mentors or admins; allow demo preview banner fallback if needed)
+  if (pathname.startsWith('/mentor')) {
+    if (!isAuthenticated) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/login';
+      url.searchParams.set('returnUrl', pathname);
+      return NextResponse.redirect(url);
+    }
+    if (!['mentor', 'admin'].includes(effectiveRole || '')) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/dashboard';
+      return NextResponse.redirect(url);
+    }
+  }
+
+  // Protect student private routes
   const protectedStudentRoutes = ['/dashboard', '/mistakes', '/bookmarks', '/profile'];
   if (protectedStudentRoutes.some((route) => pathname.startsWith(route)) && !isAuthenticated) {
     const url = request.nextUrl.clone();
@@ -85,13 +98,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public files (svg, png, jpg, etc.)
-     */
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

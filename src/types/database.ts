@@ -1,7 +1,20 @@
-export type UserRole = 'student' | 'editor' | 'reviewer' | 'admin';
+export type UserRole = 'student' | 'mentor' | 'editor' | 'reviewer' | 'admin';
 export type EntityStatus = 'draft' | 'pending_review' | 'approved' | 'published' | 'archived';
 export type QuestionOrigin = 'authentic_pyq' | 'pyq_style' | 'original_practice';
 export type QuestionFormat = 'single_choice' | 'multiple_choice';
+export type Paper1Archetype =
+  | 'direct_mcq'
+  | 'match_list'
+  | 'assertion_reason'
+  | 'statement_pair'
+  | 'sequence'
+  | 'di_caselet'
+  | 'rc_passage';
+export type NoteLayer = 'layer1_foundation' | 'layer2_worked_example' | 'layer3_rapid_fire';
+export type BackgroundTrack = 'language' | 'polity' | 'tech' | 'commerce' | 'other';
+export type PaceTier = 'foundation' | 'steady' | 'sprint';
+export type LearningQuadrant = 'fast_accurate' | 'slow_accurate' | 'fast_wrong' | 'slow_wrong';
+export type PlanTier = 'free' | 'pro_cycle' | 'jrf_cohort' | 'institute_batch';
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 export type ErrorCategory = 'conceptual' | 'application' | 'calculation' | 'misread' | 'guessing' | 'other';
 export type TestType = 'topic_quiz' | 'chapter_quiz' | 'full_length' | 'custom_practice';
@@ -15,6 +28,7 @@ export interface Profile {
   role: UserRole;
   preferred_language: string;
   daily_goal: number;
+  active_exam_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -87,6 +101,10 @@ export interface RevisionNote {
   topic_id: string;
   title: string;
   content: string;
+  content_hi?: string | null;
+  note_layer?: NoteLayer;
+  diagram_component?: string | null;
+  is_free_preview?: boolean;
   version: number;
   status: EntityStatus;
   generation_method: string;
@@ -97,11 +115,37 @@ export interface RevisionNote {
   updated_at: string;
 }
 
+export interface DiChartSeries {
+  key: string;
+  label: string;
+  color?: string;
+}
+
+export interface StimulusPayload {
+  kind?: 'rc_passage' | 'di_table' | 'di_bar' | 'di_pie' | 'di_line';
+  title?: string;
+  passage_text?: string;
+  passage_text_hi?: string;
+  columns?: string[];
+  rows?: Array<Record<string, string | number>>;
+  xKey?: string;
+  series?: DiChartSeries[];
+  unit_note?: string;
+}
+
 export interface Question {
   id: string;
   topic_id: string;
   question_text: string;
+  question_text_hi?: string | null;
   question_type: QuestionFormat;
+  format_archetype?: Paper1Archetype;
+  passage_group_id?: string | null;
+  stimulus_payload?: StimulusPayload | null;
+  trap_type?: string | null;
+  verified_official_key?: boolean;
+  related_topic_ids?: string[];
+  is_free_preview?: boolean;
   question_origin: QuestionOrigin;
   difficulty: DifficultyLevel;
   marks: number;
@@ -120,6 +164,7 @@ export interface QuestionOption {
   id: string;
   question_id: string;
   option_text: string;
+  option_text_hi?: string | null;
   option_key: string; // 'A', 'B', 'C', 'D'
   is_correct: boolean;
   sort_order: number;
@@ -144,6 +189,13 @@ export interface Explanation {
   id: string;
   question_id: string;
   content: string;
+  content_hi?: string | null;
+  structured_payload?: {
+    core_concept?: string;
+    shortcut?: string;
+    distractor_rejections?: string[];
+    memory_hook?: string;
+  } | null;
   version: number;
   generation_method: string;
   status: EntityStatus;
@@ -216,5 +268,82 @@ export interface SyllabusProgress {
   status: SyllabusStatus;
   completed_at: string | null;
   updated_at: string;
+}
+
+export interface LearnerProfile {
+  user_id: string;
+  exam_id: string;
+  background_track: BackgroundTrack;
+  pace_tier: PaceTier;
+  daily_minutes: number;
+  study_medium: 'en' | 'hi' | 'both';
+  diagnostic_completed_at: string | null;
+  diagnostic_scores: Record<string, { correct: number; total: number; avgTimeSec: number }>;
+  curated_unit_order: string[];
+  weekly_digest: {
+    generated_at?: string;
+    projected_score_100?: number;
+    prescriptions?: Array<{ title: string; action: string; unitSlug?: string; noteId?: string }>;
+  };
+  updated_at: string;
+}
+
+export interface UserTopicMastery {
+  id: string;
+  user_id: string;
+  topic_id: string;
+  attempts_count: number;
+  correct_count: number;
+  avg_time_seconds: number;
+  mastery_score: number;
+  quadrant: LearningQuadrant;
+  remediation_required: boolean;
+  remediation_note_id: string | null;
+  last_practiced_at: string | null;
+  next_review_at: string | null;
+}
+
+export interface Cohort {
+  id: string;
+  mentor_id: string;
+  exam_id: string;
+  name: string;
+  invite_code: string;
+  max_seats: number;
+  created_at: string;
+}
+
+export interface CohortMember {
+  id: string;
+  cohort_id: string;
+  student_id: string;
+  assigned_rescue_note_id: string | null;
+  joined_at: string;
+}
+
+export interface Subscription {
+  id: string;
+  user_id: string;
+  plan_tier: PlanTier;
+  provider: string;
+  provider_order_id: string | null;
+  provider_payment_id: string | null;
+  amount_inr: number;
+  status: 'created' | 'active' | 'expired' | 'cancelled';
+  starts_at: string;
+  expires_at: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface Entitlements {
+  planTier: PlanTier;
+  isPro: boolean;
+  canAccessFullPyqBank: boolean;
+  canAccessFullAdaptiveQueue: boolean;
+  canAccessAllBilingualNotes: boolean;
+  canAccessCohortDashboard: boolean;
+  dailyQuestionCap: number | null;
+  expiresAt: string | null;
 }
 

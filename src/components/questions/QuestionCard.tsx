@@ -26,6 +26,7 @@ interface QuestionCardProps {
   onToggleBookmark?: (questionId: string) => void;
   onLogMistake?: (questionId: string, category: ErrorCategory, note: string) => void;
   showExplanationImmediately?: boolean;
+  showHindi?: boolean;
 }
 
 export function QuestionCard({
@@ -37,6 +38,7 @@ export function QuestionCard({
   onToggleBookmark,
   onLogMistake,
   showExplanationImmediately = false,
+  showHindi = true,
 }: QuestionCardProps) {
   const [internalSelected, setInternalSelected] = useState<string | null>(null);
   const [bookmarked, setBookmarked] = useState(isBookmarked);
@@ -124,8 +126,15 @@ export function QuestionCard({
       </div>
 
       {/* Question Text */}
-      <div className="text-base font-medium text-slate-900 leading-relaxed">
-        {question.question_text}
+      <div className="space-y-2">
+        <div className="text-base font-medium text-slate-900 leading-relaxed">
+          {question.question_text}
+        </div>
+        {showHindi && question.question_text_hi && (
+          <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 text-sm text-slate-700 leading-relaxed">
+            {question.question_text_hi}
+          </div>
+        )}
       </div>
 
       {/* MCQ Options List */}
@@ -174,7 +183,12 @@ export function QuestionCard({
               >
                 {option.option_key}
               </span>
-              <span className="flex-1 leading-normal pt-0.5">{option.option_text}</span>
+              <span className="flex-1 leading-normal pt-0.5">
+                <span className="block">{option.option_text}</span>
+                {showHindi && option.option_text_hi && (
+                  <span className="block text-xs text-slate-500 mt-0.5">{option.option_text_hi}</span>
+                )}
+              </span>
 
               {/* Status Icons in Review/Study Mode */}
               {(showExplanation || mode === 'review') && isCorrect && (

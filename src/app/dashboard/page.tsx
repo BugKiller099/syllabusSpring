@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import {
   BookOpen,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
   GraduationCap,
   Sparkles,
   Flame,
+  ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -20,42 +22,106 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { StudentSidebar } from '@/components/navigation/StudentSidebar';
 import { ContentService } from '@/lib/services/contentService';
+import { generateDailyPracticeQueue } from '@/lib/services/adaptiveSequencerCore.mjs';
+import {
+  UGC_NET_CHAPTERS,
+  UGC_NET_NOTES,
+  UGC_NET_QUESTIONS,
+  UGC_NET_SUBJECTS,
+  UGC_NET_TOPICS,
+} from '@/lib/services/ugcNetData';
 
-export default async function DashboardPage() {
-  const exam = await ContentService.getExamBySlug('bihar-stet-2026');
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ exam?: string }>;
+}) {
+  const sp = await searchParams;
+  const cookieStore = await cookies();
+  const profileCookie = cookieStore.get('paper1_learner_profile')?.value;
+  let learnerProfile: any = null;
+  if (profileCookie) {
+    try {
+      learnerProfile = JSON.parse(profileCookie);
+    } catch {
+      learnerProfile = null;
+    }
+  }
+
+  const telemetryCookie = cookieStore.get('paper1_recent_telemetry')?.value;
+  let recentTelemetry: any = null;
+  if (telemetryCookie) {
+    try {
+      recentTelemetry = JSON.parse(telemetryCookie);
+    } catch {
+      recentTelemetry = null;
+    }
+  }
+
+  const activeExamSlug = sp.exam || (learnerProfile ? 'ugc-net' : 'ugc-net');
+  const isNet = activeExamSlug === 'ugc-net';
+  const exam = await ContentService.getExamBySlug(activeExamSlug);
   const papers = exam ? await ContentService.getPapersByExamId(exam.id) : [];
   const activePaper = papers[0];
 
-  // In production, these come from user's test_attempts, study_sessions, bookmarks, and syllabus_progress tables
+  const chapToSub = new Map(UGC_NET_CHAPTERS.map((c) => [c.id, c.subject_id]));
+  const topicToSubjectMap: Record<string, string> = {};
+  for (const t of UGC_NET_TOPICS) {
+    topicToSubjectMap[t.id] = chapToSub.get(t.chapter_id) || 'ugc-sub-1';
+  }
+
+  const dailyPlan = generateDailyPracticeQueue({
+    backgroundTrack: learnerProfile?.background_track || 'other',
+    paceTier: learnerProfile?.pace_tier || 'foundation',
+    masteryRows: [],
+    candidateQuestions: UGC_NET_QUESTIONS,
+    candidateNotes: UGC_NET_NOTES,
+    curatedUnitOrder: learnerProfile?.curated_unit_order,
+    isPro: cookieStore.get('paper1_demo_plan')?.value === 'pro_cycle',
+    topicToSubjectMap,
+  });
+
+  const telemetryResponses = Array.isArray(recentTelemetry?.responses) ? recentTelemetry.responses : [];
+  const attemptedCount = telemetryResponses.length > 0 ? telemetryResponses.length : 14;
+  const correctCount = telemetryResponses.length > 0
+    ? telemetryResponses.filter((r: any) => r.isCorrect).length
+    : 11;
+  const liveAccuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+
   const userStats = {
-    syllabusCompletion: 25, // 25% completed
-    dailyGoalMinutes: 30,
-    studiedMinutesToday: 18,
-    questionsAttempted: 14,
-    correctAnswers: 11,
-    accuracy: 78.5,
+    syllabusCompletion: isNet ? Math.min(100, Math.round((Object.keys(learnerProfile?.diagnostic_scores || {}).length / 10) * 100)) : 25,
+    dailyGoalMinutes: learnerProfile?.daily_minutes || 45,
+    studiedMinutesToday: recentTelemetry ? Math.max(10, Math.round((recentTelemetry.totalTimeSec || 600) / 60)) : 18,
+    questionsAttempted: attemptedCount,
+    correctAnswers: correctCount,
+    accuracy: liveAccuracy,
     bookmarksCount: 3,
-    pendingMistakesCount: 3,
+    pendingMistakesCount: Math.max(0, attemptedCount - correctCount),
     lastStudiedTopic: {
-      name: 'Database Normalization (1NF, 2NF, 3NF, BCNF)',
-      chapterName: 'Database Management Systems',
-      chapterSlug: 'dbms',
-      slug: 'database-normalization',
+      name: isNet ? UGC_NET_NOTES[0].title : 'Database Normalization (1NF, 2NF, 3NF, BCNF)',
+      chapterName: isNet ? 'Unit I: Teaching Aptitude' : 'Database Management Systems',
+      chapterSlug: isNet ? 'ugc-teaching-core' : 'dbms',
+      slug: isNet ? 'ugc-teaching-levels-swayam' : 'database-normalization',
     },
     suggestedNext: {
-      title: 'Operating Systems: CPU Scheduling Algorithms',
-      reason: 'Key syllabus unit with 4 authentic past questions in recent exams.',
-      chapterSlug: 'os',
+      title: isNet
+        ? (dailyPlan.prescriptions[0]?.title || 'Start 12-Minute Background Diagnostic')
+        : 'Operating Systems: CPU Scheduling Algorithms',
+      reason: isNet
+        ? (dailyPlan.prescriptions[0]?.detail || 'Get your personalized 10-unit order tailored to your academic stream.')
+        : 'Key syllabus unit with 4 authentic past questions in recent exams.',
+      href: isNet ? (learnerProfile ? '/tests/ugc-net-p1-diagnostic-15' : '/onboarding/paper-1') : '/chapters/os',
     },
-    weakChapters: [
-      { name: 'Operating Systems', accuracy: 50, attempts: 4 },
-    ],
-    strongChapters: [
-      { name: 'Database Management Systems', accuracy: 88, attempts: 8 },
-    ],
+    weakChapters: isNet
+      ? [{ name: 'Unit VII: Data Interpretation & Math', accuracy: 48, attempts: 5 }]
+      : [{ name: 'Operating Systems', accuracy: 50, attempts: 4 }],
+    strongChapters: isNet
+      ? [{ name: 'Unit I: Teaching & Unit III: RC', accuracy: 84, attempts: 8 }]
+      : [{ name: 'Database Management Systems', accuracy: 88, attempts: 8 }],
   };
 
   const hasSufficientData = userStats.questionsAttempted >= 5;
+  const unitNameById = new Map(UGC_NET_SUBJECTS.map((s) => [s.id, s.name]));
 
   return (
     <div className="flex min-h-screen bg-slate-50/50">
@@ -67,20 +133,25 @@ export default async function DashboardPage() {
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-blue-100 backdrop-blur">
               <GraduationCap className="h-3.5 w-3.5" />
-              <span>Target: Bihar STET 2026</span>
+              <span>
+                Target: {exam?.name || 'UGC NET Paper 1'}
+                {learnerProfile ? ` • Track: ${learnerProfile.background_track.toUpperCase()} (${learnerProfile.pace_tier})` : ''}
+              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Welcome back, Student
+              Welcome back, Aspirant
             </h1>
             <p className="text-blue-100 text-sm leading-relaxed">
-              Paper II Computer Science & Art of Teaching. Your daily goal is within reach — continue from where you left off.
+              {isNet
+                ? `${activePaper?.name || 'Paper 1 (Code 00)'} — Anti-overwhelm daily queue capped at ${dailyPlan.dailyCap} Qs so you master concepts without burnout.`
+                : 'Paper II Computer Science & Art of Teaching. Continue from where you left off.'}
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
-            <Link href={`/chapters/${userStats.lastStudiedTopic.chapterSlug}`}>
+            <Link href={isNet ? '/onboarding/paper-1' : `/chapters/${userStats.lastStudiedTopic.chapterSlug}`}>
               <Button size="lg" className="w-full bg-white text-blue-700 hover:bg-blue-50 font-semibold shadow">
-                Continue Studying
+                {isNet ? (learnerProfile ? 'Retake Diagnostic' : 'Personalize Path') : 'Continue Studying'}
                 <ArrowRight className="h-4 w-4 ml-1.5" />
               </Button>
             </Link>
@@ -193,12 +264,61 @@ export default async function DashboardPage() {
             </div>
           </div>
 
-          <Link href={`/chapters/${userStats.suggestedNext.chapterSlug}`}>
+          <Link href={userStats.suggestedNext.href}>
             <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white whitespace-nowrap">
-              Study Chapter
+              {isNet ? 'Launch Recommended Step' : 'Study Chapter'}
             </Button>
           </Link>
         </div>
+
+        {isNet && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="border-emerald-200">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-bold flex items-center gap-1.5">
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                    Curated 10-Unit Sequence (Zero Overwhelm)
+                  </CardTitle>
+                  <Link href="/notes/ugc-net" className="text-xs text-blue-600 hover:underline">
+                    Bilingual Cards &rarr;
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs">
+                {dailyPlan.curatedUnitOrder.slice(0, 5).map((subId: string, i: number) => (
+                  <div key={subId} className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2">
+                    <span className="font-semibold text-slate-800">
+                      #{i + 1} · {unitNameById.get(subId) || subId}
+                    </span>
+                    <Badge variant="outline" className="text-[10px]">
+                      {i < 2 ? 'Confidence Anchor' : 'High-ROI Bridge'}
+                    </Badge>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Card className="border-blue-200">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-bold">Today’s Adaptive Queue ({dailyPlan.queuedQuestions.length} / {dailyPlan.dailyCap} Cap)</CardTitle>
+                  <Link href="/tests/ugc-net-p1-diagnostic-15" className="text-xs text-blue-600 hover:underline">
+                    Start Queue &rarr;
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs">
+                {dailyPlan.queuedQuestions.slice(0, 4).map((q) => (
+                  <div key={q.id} className="rounded-lg border border-slate-100 bg-white px-3 py-2 flex items-center justify-between gap-2">
+                    <span className="truncate text-slate-700 font-medium">{q.question_text}</span>
+                    <Badge variant="outline" className="text-[10px] shrink-0 uppercase">{q.format_archetype}</Badge>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
         {/* 2-Column Section: Strong vs Weak Chapters & Quick Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

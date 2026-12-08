@@ -16,32 +16,49 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
 export function ImportsClient() {
   const [fileSelected, setFileSelected] = useState<string | null>(null);
+  const [rawContent, setRawContent] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   const [importSummary, setImportSummary] = useState<{
     total: number;
     parsed: number;
     duplicates: number;
+    flagged?: number;
     queued: number;
   } | null>(null);
 
-  const handleSimulateUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFileSelected(e.target.files[0].name);
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFileSelected(file.name);
       setImportSummary(null);
+      setImportError(null);
+      const text = await file.text();
+      setRawContent(text);
     }
   };
 
-  const handleProcessImport = () => {
+  const handleProcessImport = async () => {
+    if (!fileSelected || !rawContent) return;
     setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setImportSummary({
-        total: 25,
-        parsed: 24,
-        duplicates: 1,
-        queued: 23,
+    setImportError(null);
+    try {
+      const res = await fetch('/api/admin/imports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileName: fileSelected, rawContent }),
       });
-    }, 1500);
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setImportError(data.error || 'Extraction failed');
+      } else {
+        setImportSummary(data.summary);
+      }
+    } catch {
+      setImportError('Network error while validating import file.');
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -71,17 +88,17 @@ export function ImportsClient() {
                 </div>
                 <div>
                   <label htmlFor="file-upload" className="cursor-pointer font-semibold text-blue-600 hover:underline text-sm">
-                    Upload CSV or XLSX file
+                    Upload Sanitized JSON, CSV, or TXT file
                   </label>
                   <input
                     id="file-upload"
                     type="file"
-                    accept=".csv,.xlsx,.xls"
-                    onChange={handleSimulateUpload}
+                    accept=".csv,.json,.txt"
+                    onChange={handleFileUpload}
                     className="sr-only"
                   />
                   <p className="text-xs text-slate-400 mt-1">
-                    Accepts .csv, .xlsx formats up to 25MB
+                    Supports output from scripts/clean-ugc-pyqs.mjs (.json), .csv, or raw question .txt
                   </p>
                 </div>
 
@@ -134,8 +151,15 @@ export function ImportsClient() {
                 </div>
               </div>
 
+              {importError && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  <span>{importError}</span>
+                </div>
+              )}
+
               <p className="text-xs text-slate-600 leading-relaxed">
-                23 valid records have been staged in the <strong>Review Queue</strong> with provenance details preserved. None are published to students yet.
+                <strong>{importSummary.queued}</strong> valid records have been staged to <strong>pending_review</strong> with watermark stripping and math checks applied ({importSummary.flagged || 0} flagged for manual audit).
               </p>
             </div>
           )}

@@ -86,10 +86,21 @@ For a deadlock to occur, all four conditions must hold simultaneously:
   const [feedback, setFeedback] = useState('');
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
-  const handleDecision = (
+  const handleDecision = async (
     decision: 'approved' | 'rejected' | 'revision_requested'
   ) => {
     if (!activeItem) return;
+
+    await fetch('/api/admin/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contentId: activeItem.id,
+        contentType: activeItem.contentType,
+        decision,
+        comments: feedback,
+      }),
+    }).catch(() => null);
 
     setItems((prev) =>
       prev.map((i) =>
