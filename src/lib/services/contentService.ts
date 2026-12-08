@@ -10,6 +10,16 @@ import {
   INITIAL_TESTS,
 } from './mockData';
 import {
+  BPSC_EXAM,
+  BPSC_PAPERS,
+  BPSC_SUBJECTS,
+  BPSC_CHAPTERS,
+  BPSC_TOPICS,
+  BPSC_QUESTIONS,
+  BPSC_TESTS,
+  BPSC_NOTES,
+} from './bpscTreData';
+import {
   Exam,
   ExamPaper,
   Subject,
@@ -19,6 +29,16 @@ import {
   RevisionNote,
   Test,
 } from '@/types/database';
+
+// Combined registry: STET 2026 + BPSC TRE 4.0
+const ALL_EXAMS: Exam[] = [...INITIAL_EXAMS, BPSC_EXAM];
+const ALL_PAPERS: ExamPaper[] = [...INITIAL_PAPERS, ...BPSC_PAPERS];
+const ALL_SUBJECTS: Subject[] = [...INITIAL_SUBJECTS, ...BPSC_SUBJECTS];
+const ALL_CHAPTERS: Chapter[] = [...INITIAL_CHAPTERS, ...BPSC_CHAPTERS];
+const ALL_TOPICS: Topic[] = [...INITIAL_TOPICS, ...BPSC_TOPICS];
+const ALL_NOTES: RevisionNote[] = [...INITIAL_NOTES, ...BPSC_NOTES];
+const ALL_QUESTIONS: Question[] = [...INITIAL_QUESTIONS, ...BPSC_QUESTIONS];
+const ALL_TESTS: Test[] = [...INITIAL_TESTS, ...BPSC_TESTS];
 
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -33,6 +53,7 @@ function getSupabaseClient() {
 export class ContentService {
   // Exams
   static async getExams(): Promise<Exam[]> {
+    let list = [...ALL_EXAMS.filter((e) => e.status === 'published')];
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -40,15 +61,27 @@ export class ContentService {
           .from('exams')
           .select('*')
           .eq('status', 'published');
-        if (!error && data && data.length > 0) return data as Exam[];
+        if (!error && data && data.length > 0) {
+          for (const remoteExam of data as Exam[]) {
+            const existingIdx = list.findIndex((e) => e.slug === remoteExam.slug);
+            if (existingIdx !== -1) {
+              list[existingIdx] = remoteExam;
+            } else {
+              list.push(remoteExam);
+            }
+          }
+        }
       } catch (e) {
         console.warn('Falling back to local cache for exams:', e);
       }
     }
-    return INITIAL_EXAMS.filter((e) => e.status === 'published');
+    return list;
   }
 
   static async getExamBySlug(slug: string): Promise<Exam | undefined> {
+    const localExam = ALL_EXAMS.find((e) => e.slug === slug);
+    if (localExam) return localExam;
+
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -62,11 +95,12 @@ export class ContentService {
         console.warn('Falling back to local cache for exam by slug:', e);
       }
     }
-    return INITIAL_EXAMS.find((e) => e.slug === slug);
+    return undefined;
   }
 
   // Papers
   static async getPapersByExamId(examId: string): Promise<ExamPaper[]> {
+    const localPapers = ALL_PAPERS.filter((p) => p.exam_id === examId && p.status === 'published');
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -75,16 +109,27 @@ export class ContentService {
           .select('*')
           .eq('exam_id', examId)
           .eq('status', 'published');
-        if (!error && data && data.length > 0) return data as ExamPaper[];
+        if (!error && data && data.length > 0) {
+          const list = [...(data as ExamPaper[])];
+          for (const lp of localPapers) {
+            if (!list.some((rp) => rp.id === lp.id)) {
+              list.push(lp);
+            }
+          }
+          return list;
+        }
       } catch (e) {
         console.warn('Falling back for papers:', e);
       }
     }
-    return INITIAL_PAPERS.filter((p) => p.exam_id === examId && p.status === 'published');
+    return localPapers;
   }
 
   // Subjects
   static async getSubjectsByPaperId(paperId: string): Promise<Subject[]> {
+    const localSubjects = ALL_SUBJECTS.filter((s) => s.exam_paper_id === paperId).sort(
+      (a, b) => a.sort_order - b.sort_order
+    );
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -93,17 +138,26 @@ export class ContentService {
           .select('*')
           .eq('exam_paper_id', paperId)
           .order('sort_order', { ascending: true });
-        if (!error && data && data.length > 0) return data as Subject[];
+        if (!error && data && data.length > 0) {
+          const list = [...(data as Subject[])];
+          for (const ls of localSubjects) {
+            if (!list.some((rs) => rs.id === ls.id)) {
+              list.push(ls);
+            }
+          }
+          return list.sort((a, b) => a.sort_order - b.sort_order);
+        }
       } catch (e) {
         console.warn('Falling back for subjects:', e);
       }
     }
-    return INITIAL_SUBJECTS.filter((s) => s.exam_paper_id === paperId).sort(
-      (a, b) => a.sort_order - b.sort_order
-    );
+    return localSubjects;
   }
 
   static async getSubjectBySlug(slug: string): Promise<Subject | undefined> {
+    const localSub = ALL_SUBJECTS.find((s) => s.slug === slug);
+    if (localSub) return localSub;
+
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -117,11 +171,14 @@ export class ContentService {
         console.warn('Falling back for subject by slug:', e);
       }
     }
-    return INITIAL_SUBJECTS.find((s) => s.slug === slug);
+    return undefined;
   }
 
   // Chapters
   static async getChaptersBySubjectId(subjectId: string): Promise<Chapter[]> {
+    const localChapters = ALL_CHAPTERS.filter((c) => c.subject_id === subjectId).sort(
+      (a, b) => a.sort_order - b.sort_order
+    );
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -131,17 +188,26 @@ export class ContentService {
           .eq('subject_id', subjectId)
           .eq('status', 'published')
           .order('sort_order', { ascending: true });
-        if (!error && data && data.length > 0) return data as Chapter[];
+        if (!error && data && data.length > 0) {
+          const list = [...(data as Chapter[])];
+          for (const lc of localChapters) {
+            if (!list.some((rc) => rc.id === lc.id)) {
+              list.push(lc);
+            }
+          }
+          return list.sort((a, b) => a.sort_order - b.sort_order);
+        }
       } catch (e) {
         console.warn('Falling back for chapters:', e);
       }
     }
-    return INITIAL_CHAPTERS.filter((c) => c.subject_id === subjectId).sort(
-      (a, b) => a.sort_order - b.sort_order
-    );
+    return localChapters;
   }
 
   static async getChapterBySlug(slug: string): Promise<Chapter | undefined> {
+    const localChap = ALL_CHAPTERS.find((c) => c.slug === slug);
+    if (localChap) return localChap;
+
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -155,11 +221,14 @@ export class ContentService {
         console.warn('Falling back for chapter by slug:', e);
       }
     }
-    return INITIAL_CHAPTERS.find((c) => c.slug === slug);
+    return undefined;
   }
 
   // Topics
   static async getTopicsByChapterId(chapterId: string): Promise<Topic[]> {
+    const localTopics = ALL_TOPICS.filter((t) => t.chapter_id === chapterId).sort(
+      (a, b) => a.sort_order - b.sort_order
+    );
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -169,14 +238,20 @@ export class ContentService {
           .eq('chapter_id', chapterId)
           .eq('status', 'published')
           .order('sort_order', { ascending: true });
-        if (!error && data && data.length > 0) return data as Topic[];
+        if (!error && data && data.length > 0) {
+          const list = [...(data as Topic[])];
+          for (const lt of localTopics) {
+            if (!list.some((rt) => rt.id === lt.id)) {
+              list.push(lt);
+            }
+          }
+          return list.sort((a, b) => a.sort_order - b.sort_order);
+        }
       } catch (e) {
         console.warn('Falling back for topics:', e);
       }
     }
-    return INITIAL_TOPICS.filter((t) => t.chapter_id === chapterId).sort(
-      (a, b) => a.sort_order - b.sort_order
-    );
+    return localTopics;
   }
 
   // Revision Notes
@@ -194,7 +269,7 @@ export class ContentService {
         console.warn('Falling back for notes:', e);
       }
     }
-    return INITIAL_NOTES.filter((n) => n.topic_id === topicId && n.status === 'published');
+    return ALL_NOTES.filter((n) => n.topic_id === topicId && n.status === 'published');
   }
 
   static async getNotesByChapterSlug(chapterSlug: string): Promise<RevisionNote[]> {
@@ -217,7 +292,7 @@ export class ContentService {
       }
     }
 
-    return INITIAL_NOTES.filter((n) => topicIds.includes(n.topic_id) && n.status === 'published');
+    return ALL_NOTES.filter((n) => topicIds.includes(n.topic_id) && n.status === 'published');
   }
 
   // Questions (with options, sources, and explanations joined)
@@ -256,11 +331,34 @@ export class ContentService {
         const { data, error } = await query;
         if (!error && data && data.length > 0) {
           // Normalize single nested items
-          return data.map((q: any) => ({
+          const remoteList = data.map((q: any) => ({
             ...q,
             source: Array.isArray(q.source) ? q.source[0] || null : q.source,
             explanation: Array.isArray(q.explanation) ? q.explanation[0] || null : q.explanation,
           })) as Question[];
+
+          // Merge with local questions to ensure BPSC items are always included
+          let combined = [...remoteList];
+          for (const localQ of ALL_QUESTIONS.filter((q) => q.status === 'published')) {
+            if (!combined.some((rq) => rq.id === localQ.id)) {
+              combined.push(localQ);
+            }
+          }
+
+          if (filters?.topicId) {
+            combined = combined.filter((q) => q.topic_id === filters.topicId);
+          }
+          if (filters?.origin) {
+            combined = combined.filter((q) => q.question_origin === filters.origin);
+          }
+          if (filters?.difficulty) {
+            combined = combined.filter((q) => q.difficulty === filters.difficulty);
+          }
+          if (filters?.year) {
+            combined = combined.filter((q) => q.source?.year === filters.year);
+          }
+
+          return combined;
         }
       } catch (e) {
         console.warn('Falling back to local question bank:', e);
@@ -268,7 +366,7 @@ export class ContentService {
     }
 
     // Local fallback
-    let list = [...INITIAL_QUESTIONS].filter((q) => q.status === 'published');
+    let list = [...ALL_QUESTIONS].filter((q) => q.status === 'published');
 
     if (filters?.topicId) {
       list = list.filter((q) => q.topic_id === filters.topicId);
@@ -319,7 +417,7 @@ export class ContentService {
         console.warn('Falling back for question by id:', e);
       }
     }
-    return INITIAL_QUESTIONS.find((q) => q.id === id);
+    return ALL_QUESTIONS.find((q) => q.id === id);
   }
 
   // Tests
@@ -337,7 +435,7 @@ export class ContentService {
         console.warn('Falling back for tests:', e);
       }
     }
-    return INITIAL_TESTS.filter((t) => t.exam_paper_id === paperId && t.status === 'published');
+    return ALL_TESTS.filter((t) => t.exam_paper_id === paperId && t.status === 'published');
   }
 
   static async getTestById(id: string): Promise<Test | undefined> {
@@ -354,11 +452,25 @@ export class ContentService {
         console.warn('Falling back for test by id:', e);
       }
     }
-    return INITIAL_TESTS.find((t) => t.id === id);
+    return ALL_TESTS.find((t) => t.id === id);
   }
 
   static async getQuestionsForTest(testId: string): Promise<Question[]> {
     const allPublished = await this.getQuestions();
+
+    // BPSC TRE Shift Tests (Strictly Class 11-12 PGT Computer Science — 80 Core CS Qs each)
+    if (testId === 'bpsc-tre-3-full') {
+      const list = allPublished.filter((q) => q.source?.exam_name?.includes('TRE 3.0'));
+      if (list.length > 0) return list;
+    }
+    if (testId === 'bpsc-tre-2-full') {
+      const list = allPublished.filter((q) => q.source?.exam_name?.includes('TRE 2.0'));
+      if (list.length > 0) return list;
+    }
+    if (testId === 'bpsc-tre-1-full') {
+      const list = allPublished.filter((q) => q.source?.exam_name?.includes('TRE 1.0'));
+      if (list.length > 0) return list;
+    }
 
     if (testId === 'stet-2024-nov07-s1') {
       const list = allPublished.filter((q) => q.source?.source_title?.includes('07-Nov Shift 1'));

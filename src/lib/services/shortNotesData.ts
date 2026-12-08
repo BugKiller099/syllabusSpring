@@ -1035,83 +1035,527 @@ $$f_s \\ge 2 \\cdot f_{max}$$
     shortName: 'Pedagogy',
     category: 'Pedagogy',
     weightage: '20.0%',
-    perPaper: '~30.0 questions per paper',
+    perPaper: '~30.0 questions per paper (30 Marks Official Syllabus)',
     topics: [
       {
         id: 'ped-1',
         number: '01',
-        title: 'Bloom\'s Taxonomy of Educational Objectives',
-        slug: 'blooms-cognitive-domain',
-        readTime: '8 min',
-        summary: 'Cognitive domain levels (Knowledge to Evaluation), Anderson-Krathwohl 2001 revised hierarchy, Affective, and Psychomotor domains.',
-        content: `### 1. Bloom's Cognitive Domain (Revised Anderson & Krathwohl, 2001)
-$$\\text{Remember} \\to \\text{Understand} \\to \\text{Apply} \\to \\text{Analyze} \\to \\text{Evaluate} \\to \\mathbf{\\text{Create (Highest)}}$$
+        title: 'Teaching & Learning: Meaning, Nature & Psychological Theories',
+        slug: 'teaching-and-learning-process',
+        readTime: '9 min',
+        summary: 'Characteristics of learning (POS: Progressive, Orderly, Sequential), Learning vs Maturation, Thorndike primary laws, Dewey tri-polar model, and Metacognition.',
+        content: `### 1. Concept & Characteristics of Teaching and Learning
+- **Teaching (शिक्षण):** A goal-directed, triadic interactive process designed to bring about desirable, relatively permanent changes in the learner's cognitive, affective, and psychomotor behavior.
+- **Learning (अधिगम):** A lifelong process resulting in **Progressive, Orderly, and Sequential (POS)** modification of behavior through experience, practice, and environmental interaction.
 
-| Level | Key Cognitive Action Verbs | STET Exam Focus |
-| :--- | :--- | :--- |
-| **1. Remember** | Define, Recall, List, State, Identify | Factual recall of definitions without deep understanding |
-| **2. Understand**| Explain, Summarize, Paraphrase, Classify | Comprehending meaning, translating between representations |
-| **3. Apply** | Solve, Demonstrate, Calculate, Implement | Using concepts/algorithms in concrete new problem situations |
-| **4. Analyze** | Differentiate, Compare, Contrast, Deconstruct| Breaking down complex problems into constituent parts |
-| **5. Evaluate** | Appraise, Critique, Judge, Justify | Making judgments based on explicit criteria and standards |
-| **6. Create** | Formulate, Design, Construct, Produce | Synthesizing diverse elements into a novel coherent structure |
+| Dimension | Growth (वृद्धि) | Development (विकास) | Maturation (परिपक्वता) | Learning (अधिगम) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Nature** | Structural & Quantitative | Qualitative + Quantitative | Biological unfolding | Experiential / Behavioral |
+| **Span** | Stops at physical maturity | Womb to Tomb (गर्भावस्था से कब्र तक) | Genetically pre-programmed | Lifelong, voluntary & continuous |
+| **Measurement**| Direct (kg, cm, inches) | Assessed via behavioral milestones | Innate milestone timeline | Measured via problem-solving & mastery |
+| **Dependency**| Hereditary basis | Heredity $\\times$ Environment | Highly Heredity-driven | Driven by Environmental interaction |
 
 ---
 
-### 2. Affective & Psychomotor Domains
-- **Affective Domain (Krathwohl):** Receiving $\\to$ Responding $\\to$ Valuing $\\to$ Organizing $\\to$ Characterizing.
-- **Psychomotor Domain (Dave / Simpson):** Imitation $\\to$ Manipulation $\\to$ Precision $\\to$ Articulation $\\to$ Naturalization.
+### 2. John Dewey's Tri-polar Process of Education
+Education is an interactive, democratic social process comprising three interconnected poles:
+1. **Teacher (शिक्षक):** The **Independent Variable (स्वतंत्र चर)** who plans, guides, and facilitates the learning ecosystem.
+2. **Student (शिक्षार्थी):** The **Dependent Variable (आश्रित चर)** who actively constructs schemas through inquiry.
+3. **Curriculum (पाठ्यक्रम):** The **Intervening Variable (मध्यस्थ चर)** acting as the substance of learning experiences.
+
+---
+
+### 3. Thorndike's Connectionism: 3 Primary Laws of Learning
+Edward Lee Thorndike (Trial & Error Theory - बिल्ली पर प्रयोग) formulated three fundamental laws:
+1. **Law of Readiness (तत्परता का नियम):** Learning is effective only when the learner is physically, mentally, and emotionally ready to receive instruction. Forcing learning causes frustration.
+2. **Law of Exercise (अभ्यास का नियम):**
+   - *Law of Use:* Connections are strengthened through active repetition, retrieval, and revision.
+   - *Law of Disuse:* Connections weaken when practice ceases.
+3. **Law of Effect (प्रभाव / संतोष का नियम):** Responses followed by satisfaction/success are reinforced; responses leading to annoyance/failure are extinguished. *(Foundation of B.F. Skinner's Operant Conditioning).*
+
+---
+
+### 4. Metacognition (परसंज्ञान / चिंतन का चिंतन)
+- **Definition:** The awareness, analysis, and deliberate regulation of one's own cognitive processes (*"Thinking about thinking"*).
+- **Core Components:**
+  $$\\text{Planning (योजना)} \\to \\text{Monitoring (निगरानी / स्व-जाँच)} \\to \\text{Evaluating (मूल्यांकन)}$$
+- **Classroom Impact:** Self-regulated learners identify their own comprehension gaps, choose appropriate study strategies (e.g., debugging logic or tracing recursion), and modify approaches when stuck.
 `,
       },
       {
         id: 'ped-2',
         number: '02',
-        title: 'Microteaching Cycle & Core Teaching Skills',
-        slug: 'microteaching-cycle',
-        readTime: '7 min',
-        summary: 'NCERT standard 36-minute microteaching cycle, Probing questions, Blackboard writing, Stimulus variation, and Reinforcement skills.',
-        content: `### 1. The Standard Indian NCERT Microteaching Cycle (36 Minutes)
-$$\\text{Teach (6m)} \\to \\text{Feedback (6m)} \\to \\text{Re-plan (12m)} \\to \\text{Re-teach (6m)} \\to \\text{Re-feedback (6m)} = \\mathbf{36\\text{ minutes}}$$
-
-| Step | Duration | Activity |
-| :--- | :--- | :--- |
-| **1. Teach** | **6 minutes** | Trainee practices one specific skill with small peer group ($5-10$ students) |
-| **2. Feedback** | **6 minutes** | Supervisor/peers provide immediate, objective diagnostic feedback |
-| **3. Re-plan** | **12 minutes** | Trainee incorporates feedback into lesson plan modification |
-| **4. Re-teach** | **6 minutes** | Trainee re-teaches modified lesson to a different peer group |
-| **5. Re-feedback**| **6 minutes** | Final assessment of skill mastery |
+        title: "Teaching Objectives & Instructional Objectives (Bloom's Taxonomy)",
+        slug: 'blooms-taxonomy-instructional-objectives',
+        readTime: '8 min',
+        summary: "Educational vs Behavioral objectives, Bloom's 3 domains (Head, Heart, Hand), Anderson & Krathwohl 2001 revised hierarchy, and action verbs.",
+        content: `### 1. Educational Objectives vs Instructional Objectives
+- **Educational Objectives (व्यापक शैक्षिक उद्देश्य):** Broad, long-term educational goals defined by national policy (e.g., developing scientific temper, critical thinking, democratic citizenship).
+- **Instructional / Behavioral Objectives (विशिष्ट शिक्षण उद्देश्य):** Narrow, immediate, measurable outcomes expected at the end of a specific lesson (Robert Mager's format: Condition, Performance, Criterion).
 
 ---
 
-### 2. Core Microteaching Skills
-- **Skill of Probing Questions:** Prompting, seeking further info, refocussing, redirection, increasing critical awareness.
-- **Skill of Stimulus Variation:** Teacher movement, gestures, change in speech pattern, focussing, sensory shifting.
-- **Skill of Reinforcement:** Positive verbal (praise) vs Positive non-verbal (nodding, smiling); negative reinforcement should be avoided.
+### 2. Bloom's 3 Domains of Learning (The 3Hs)
+Benjamin Bloom (1956) categorized human learning into three interconnected domains:
+1. **Cognitive Domain (संज्ञानात्मक क्षेत्र):** Focuses on intellect and mental abilities (*Head*).
+2. **Affective Domain (भावात्मक क्षेत्र):** Focuses on feelings, values, emotions, and attitudes (*Heart*).
+3. **Psychomotor Domain (क्रियात्मक / मनोगत्यात्मक क्षेत्र):** Focuses on motor skills, hand-eye coordination, and physical manipulation (*Hand*).
+
+---
+
+### 3. Revised Bloom's Cognitive Taxonomy (Anderson & Krathwohl, 2001)
+Replaced the original 1956 nouns with actionable active verbs:
+
+$$\\text{Remember} \\to \\text{Understand} \\to \\text{Apply} \\to \\text{Analyze} \\to \\text{Evaluate} \\to \\mathbf{\\text{Create (Highest)}}$$
+
+| Level | Cognitive Process | Key Action Verbs | STET Computer Science Example |
+| :--- | :--- | :--- | :--- |
+| **1. Remember** | Retrieving relevant knowledge from long-term memory | Define, Recall, List, State, Identify | Stating the full form of ACID or TCP/IP |
+| **2. Understand**| Constructing meaning from instructional messages | Classify, Explain, Summarize, Paraphrase | Explaining why 3NF removes transitive dependencies |
+| **3. Apply** | Carrying out or using a procedure in a given situation | Calculate, Execute, Implement, Solve | Computing Turnaround Time for Round Robin scheduling |
+| **4. Analyze** | Breaking material into parts and determining relations | Differentiate, Compare, Deconstruct | Comparing TCP vs UDP headers and error handling |
+| **5. Evaluate** | Making judgments based on explicit criteria/standards | Appraise, Critique, Judge, Justify | Critiquing whether QuickSort or MergeSort fits external memory |
+| **6. Create** | Putting elements together to form a novel coherent whole | Design, Formulate, Construct, Program | Designing a normalized relational schema for university exams |
+
+---
+
+### 4. Affective & Psychomotor Domain Hierarchies
+- **Affective Domain (Krathwohl, Bloom, Masia):**
+  $$\\text{Receiving (आग्रहण)} \\to \\text{Responding (अनुक्रिया)} \\to \\text{Valuing (अनुमूल्यन)} \\to \\text{Organization (विचारणा)} \\to \\text{Characterization (चरित्रीकरण)}$$
+- **Psychomotor Domain (R.H. Dave / Simpson):**
+  $$\\text{Imitation (अनुकरण)} \\to \\text{Manipulation (हस्त-कौशल)} \\to \\text{Precision (परिशुद्धता)} \\to \\text{Articulation (स्पष्ट अभिव्यक्ति)} \\to \\text{Naturalization (स्वाभावीकरण)}$$
 `,
       },
       {
         id: 'ped-3',
         number: '03',
-        title: 'Teaching Methods, Lesson Planning & CCE Evaluation',
-        slug: 'teaching-methods-cce',
+        title: 'Teaching Methods: Teacher-Centered vs Child-Centered & Merits/Demerits',
+        slug: 'teaching-methods-and-characteristics',
         readTime: '8 min',
-        summary: 'Herbartian 5-step lesson plan, Heuristic vs Lecture method, Continuous and Comprehensive Evaluation (CCE), and Diagnostic testing.',
-        content: `### 1. Herbartian 5-Step Lesson Plan Steps
-1. **Preparation:** Eliciting previous knowledge, establishing mental readiness.
-2. **Presentation:** Introducing new concepts using teaching-learning materials (TLM).
-3. **Association / Comparison:** Connecting new concepts to already familiar experiences.
-4. **Generalization:** Formulating underlying rules, definitions, and principles.
-5. **Application:** Practical student exercises solving problems using the new rule.
-*(Recapitulation and Homework follow).*
+        summary: 'Inductive vs Deductive methods, Heuristic method (Armstrong), Project method (Kilpatrick), Problem-solving, and Constructivist active learning.',
+        content: `### 1. Teacher-Centered vs Learner-Centered Approaches
+
+| Feature | Teacher-Centered Methods | Learner-Centered / Child-Centered Methods |
+| :--- | :--- | :--- |
+| **Philosophical Basis**| Idealism / Traditional Authoritarian | Pragmatism (John Dewey) / Constructivism |
+| **Learner Role** | Passive receiver of factual information | Active explorer, experimenter, and problem solver |
+| **Instruction Mode**| One-way lecture, textbook-bound recitation | Collaborative inquiry, projects, discovery labs |
+| **Pace of Learning** | Uniform, dictated entirely by teacher | Differentiated, catering to individual differences |
+| **Classroom Examples**| Formal Lecture, Demonstration, Direct Instruction | Heuristic, Project Method, Problem-Based Learning |
 
 ---
 
-### 2. Continuous and Comprehensive Evaluation (CCE)
-- **Formative Assessment (40%):** Conducted **during** the instructional process to provide diagnostic feedback and improve learning.
-- **Summative Assessment (60%):** Conducted **at the end** of a term to certify, grade, or evaluate overall achievement.
-- **Diagnostic Test $\\to$ Remedial Teaching:** Diagnostic tests identify specific weaknesses/gaps; Remedial teaching provides targeted corrective instruction.
+### 2. Inductive vs Deductive Teaching Methods
+
+$$\\begin{aligned}
+\\textbf{Inductive Method (आगमन विधि):} & \\quad \\text{Example} \\to \\text{Rule} \\quad | \\quad \\text{Concrete} \\to \\text{Abstract} \\quad | \\quad \\text{Specific} \\to \\text{General} \\\\
+\\textbf{Deductive Method (निगमन विधि):} & \\quad \\text{Rule} \\to \\text{Example} \\quad | \\quad \\text{Abstract} \\to \\text{Concrete} \\quad | \\quad \\text{General} \\to \\text{Specific}
+\\end{aligned}$$
+
+- **Inductive Method (Francis Bacon):**
+  - *Merits:* Fosters genuine conceptual understanding, child-friendly, builds reasoning power, minimizes rote memorization.
+  - *Demerits:* Highly time-consuming, requires extensive syllabus pacing, not optimal for covering large factual syllabi quickly.
+- **Deductive Method (Aristotle):**
+  - *Merits:* Rapid syllabus completion, efficient formula application, excellent for quick mathematical problem drills.
+  - *Demerits:* Encourages rote cramming (रटंत अधिगम), leaves learners passive, fails to cultivate investigative scientific attitude.
+
+---
+
+### 3. Major Child-Centered Methods
+1. **Project Method (परियोजना विधि - William Heard Kilpatrick):**
+   - Based on John Dewey's Pragmatism (*"Learning by Doing"* in a social environment).
+   - **4 Essential Steps:**
+     $$\\text{1. Purposing (उद्देश्य निर्धारण)} \\to \\text{2. Planning (योजना बनाना)} \\to \\text{3. Executing (क्रियान्वयन)} \\to \\text{4. Judging / Evaluating (मूल्यांकन)}$$
+2. **Heuristic Method (खोज / अनुसंधान विधि - H.E. Armstrong):**
+   - Derived from Greek word *"Eurisko"* meaning *"I find out / I discover"*.
+   - The student is placed in the attitude of an original discoverer; teacher remains an unobtrusive guide.
+3. **Problem-Solving Method:**
+   - Identifying the problem $\\to$ Formulating hypotheses $\\to$ Data collection $\\to$ Testing hypotheses $\\to$ Drawing verifiable conclusions.
+4. **Brainstorming (विचार मंथन - Alex Osborn):**
+   - Divergent thinking technique where students generate maximum creative ideas without immediate judgment or criticism.
 `,
       },
+      {
+        id: 'ped-4',
+        number: '04',
+        title: 'Lesson Plan: Formats, Herbartian Steps & 5E Constructivist Framework',
+        slug: 'lesson-plan-models-and-formats',
+        readTime: '8 min',
+        summary: 'Herbartian 5-step lesson plan, Modern 5E constructivist model (Engage, Explore, Explain, Elaborate, Evaluate), Unit planning vs Daily planning.',
+        content: `### 1. Significance & Principles of Lesson Planning
+- **Lesson Plan:** A structured roadmap prepared by the teacher detailing instructional objectives, selected pedagogic methods, learning activities, and assessment strategies for a single class period (typically 40–45 mins).
+- **Core Advantages:** Eliminates haphazard teaching, maintains classroom discipline, ensures smooth pacing, and connects new material to prior schemas.
+
+---
+
+### 2. Traditional Herbartian 5-Step Model (Johann Friedrich Herbart)
+The classic formal instructional sequence tested extensively in Bihar STET:
+
+| Step | Hindi Name | Pedagogical Purpose & Classroom Activity |
+| :--- | :--- | :--- |
+| **1. Preparation** | प्रस्तावना | Testing previous knowledge (पूर्व ज्ञान), breaking ice, motivating learners via introductory questions |
+| **2. Presentation** | प्रस्तुतीकरण | Introducing new subject matter using audio-visual aids and clear developmental questioning |
+| **3. Association** | तुलना / संबंध | Comparing new concepts with familiar phenomena, analyzing similarities and differences |
+| **4. Generalization**| सामान्यीकरण | Formulating common rules, abstract laws, scientific definitions, and mathematical formulas |
+| **5. Application** | प्रयोग / अभ्यास | Applying newly generalized formulas/rules to solve practical problems in unfamiliar situations |
+
+*(Note: Followed by Recapitulation / पुनरावृत्ति and Homework / गृहकार्य).*
+
+---
+
+### 3. Modern 5E Constructivist Instructional Model (Bybee / BSCS)
+In constructivist classrooms, knowledge is not poured into passive vessels; it is built through the **5E Cycle**:
+
+$$\\mathbf{Engage} \\to \\mathbf{Explore} \\to \\mathbf{Explain} \\to \\mathbf{Elaborate} \\to \\mathbf{Evaluate}$$
+
+1. **Engage (संलग्न करना):** Teacher poses an intriguing puzzle or real-life anomaly to activate prior knowledge and spark intrinsic curiosity.
+2. **Explore (अन्वेषण करना):** Students work in pairs/groups with concrete objects or simulations to investigate the phenomenon hands-on.
+3. **Explain (व्याख्या करना):** Students articulate their observations first; the teacher then clarifies concepts and introduces formal technical terms.
+4. **Elaborate (विस्तार करना):** Students apply the concept to broader, interdisciplinary problem contexts to deepen understanding.
+5. **Evaluate (मूल्यांकन करना):** Formative check of whether conceptual mastery was achieved through rubrics and performance tasks.
+`,
+      },
+      {
+        id: 'ped-5',
+        number: '05',
+        title: 'Microteaching Cycle & Core Teaching Skills',
+        slug: 'microteaching-skills-and-instructional-analysis',
+        readTime: '7 min',
+        summary: 'Standard 36-minute NCERT microteaching cycle, Probing questions, Blackboard writing, Stimulus variation, and Gagne conditions of learning.',
+        content: `### 1. Origin & Concept of Microteaching
+- **Pioneer:** Invented by **Dwight W. Allen** and his colleagues at Stanford University in **1963**.
+- **Definition:** A scaled-down, simulated teaching encounter designed for teacher training:
+  - Scaled down in class size ($5 - 10$ peer trainees).
+  - Scaled down in duration ($5 - 10$ minutes).
+  - Scaled down in content scope (practicing exactly **one specific teaching skill** at a time).
+
+---
+
+### 2. Standard Indian Microteaching Cycle (NCERT Model - 36 Minutes)
+The standard NCERT Indian adaptation specifies exactly **36 minutes** distributed across 6 chronological steps:
+
+$$\\text{Teach (6m)} \\to \\text{Feedback (6m)} \\to \\text{Re-plan (12m)} \\to \\text{Re-teach (6m)} \\to \\text{Re-feedback (6m)} = \\mathbf{36\\text{ Minutes}}$$
+
+| Microteaching Phase | Duration | Classroom Activity |
+| :--- | :--- | :--- |
+| **1. Teach (शिक्षण)** | **6 Minutes** | Trainee teacher delivers micro-lesson focusing on a single skill to 5–10 peers |
+| **2. Feedback (प्रतिपुष्टि)** | **6 Minutes** | Supervisor & peer observers provide immediate, specific, objective feedback |
+| **3. Re-Plan (पुनः योजना)** | **12 Minutes** | Trainee modifies the lesson plan in light of feedback received |
+| **4. Re-Teach (पुनः शिक्षण)** | **6 Minutes** | Trainee teaches the revised micro-lesson to a different group of peer students |
+| **5. Re-Feedback (पुनः प्रतिपुष्टि)**| **6 Minutes** | Final assessment to verify skill mastery and behavioral modification |
+
+---
+
+### 3. Core Teaching Skills (सूक्ष्म शिक्षण के प्रमुख कौशल)
+1. **Skill of Probing Questions (खोजपूर्ण प्रश्न कौशल):**
+   - *Prompting:* Giving hints when student is stuck.
+   - *Seeking Further Information:* Asking "why" or "how" to deepen understanding.
+   - *Refocussing:* Linking student answer to other related concepts.
+   - *Redirection:* Directing the same question to multiple students.
+   - *Increasing Critical Awareness:* Prompting rational justification.
+2. **Skill of Stimulus Variation (उद्दीपन परिवर्तन कौशल):**
+   - Deliberate alteration of teacher behaviors to sustain student attention: teacher movement, gestures, voice modulation, sensory focus shifting, and planned pauses.
+3. **Skill of Reinforcement (पुनर्बलन कौशल):**
+   - *Positive Verbal:* "Good", "Excellent", "Well done".
+   - *Positive Non-Verbal:* Smiling, nodding, writing student's answer on the board.
+   - *Negative Reinforcement / Sarcasm:* Must be strictly avoided to prevent emotional damage.
+`,
+      },
+      {
+        id: 'ped-6',
+        number: '06',
+        title: 'Classroom Ecosystem: Inclusive Education, Gender & Socialization',
+        slug: 'classroom-ecosystem-inclusion-and-gender',
+        readTime: '9 min',
+        summary: 'Inclusive education principles (System adapts for the child), Gender as social construct vs Sex as biological, Socialization agents, and democratic climate.',
+        content: `### 1. Inclusive Education (समावेशी शिक्षा)
+- **Golden Principle:** **"The system changes to fit the child; the child does not change to fit the system"** (व्यवस्था बच्चे के लिए बदलती है, बच्चा व्यवस्था के लिए नहीं).
+- **Core Philosophy:** Segregation is against the law of nature (पृथक्करण प्रकृति के नियमों के खिलाफ है).
+- **Scope:** Educating all children together under one common roof regardless of physical, intellectual, social, linguistic, racial, or economic diversities.
+- **Integrated vs Inclusive Education:**
+  - *Integrated Education (एकीकृत शिक्षा):* Child is admitted into mainstream school, but expected to adjust to rigid existing infrastructure on their own.
+  - *Inclusive Education (समावेशी शिक्षा):* School actively modifies curriculum, physical architecture (ramps, tactile paths), pedagogical strategies, and assessment rubrics to celebrate individual differences.
+
+---
+
+### 2. Gender as a Social Construct (लिंग एक सामाजिक संरचना है)
+A guaranteed 1–2 mark question in every Bihar STET exam:
+
+| Concept | Nature & Meaning | Key Educational Consideration |
+| :--- | :--- | :--- |
+| **Sex (लिंग - जैविक)** | **Biological Construct (जैविक संरचना)** | Anatomical, chromosomal, and physiological distinctions between male and female |
+| **Gender (जेंडर - सामाजिक)**| **Social Construct (सामाजिक संरचना)** | Roles, behaviors, expectations, and attitudes prescribed to men/women by society |
+| **Gender Stereotyping** | Rigid cultural beliefs (e.g. "Boys don't cry", "Girls are naturally weak in mathematics") | Teachers must actively disrupt stereotypes by showcasing women in coding/STEM |
+| **Gender Bias** | Preferential treatment of one sex over another in classroom duties or praise | Counteracted through equal opportunities, gender-neutral language |
+| **Gender Neutral Language**| Replacing male-generic words with inclusive terms | E.g., Using *Cameraperson* instead of *Cameraman*, *Chairperson* instead of *Chairman* |
+
+---
+
+### 3. Socialization Process (सामाजिकीकरण की प्रक्रिया)
+Socialization is the lifelong process through which individuals internalize norms, values, and socially approved ways of behavior.
+- **Primary Socialization (प्राथमिक सामाजिकीकरण):** Occurs during infancy within the **Family (परिवार)**. The family is the primary, first, and most enduring agent of socialization.
+- **Secondary Socialization (द्वितीयक सामाजिकीकरण):** Occurs as the child steps into the wider world: **School (विद्यालय)**, **Peer Group (सहपाठी समूह)**, and **Mass Media (संचार माध्यम)**.
+`,
+      },
+      {
+        id: 'ped-7',
+        number: '07',
+        title: 'Textbook & School Library: Selection, Evaluation & Usage',
+        slug: 'textbook-and-library-ecosystem',
+        readTime: '7 min',
+        summary: "Textbook as a learning aid (not the sole authority), Vogel's criteria for textbook evaluation, and modern digital library resources.",
+        content: `### 1. Modern Perspective on School Textbooks
+- **NCF 2005 & NEP 2020 Directive:** The textbook is **one of the many learning aids**, not the sole repository of truth or authority. Learning must transcend textbook boundaries and connect with life outside school.
+- **Characteristics of an Ideal Textbook:**
+  1. **Child-Centered Language:** Age-appropriate, clear, conversational, free from jargon overload.
+  2. **Pluralistic Representation:** Free from gender, religious, caste, and regional biases.
+  3. **Visual Aesthetics:** High-quality illustrations, diagrams, and flowcharts that provoke critical thinking rather than mere decoration.
+  4. **Open-Ended Activities:** Exercises must feature inquiry-based, open-ended problem prompts rather than merely rote recall questions.
+
+---
+
+### 2. School Library as an Intellectual Learning Hub
+- **Core Function:** Fosters independent reading habits, information literacy, and self-directed inquiry.
+- **Essential Modern Library Attributes:**
+  - *Open-Shelf Access:* Allows students to browse, touch, and explore books freely.
+  - *Diverse Collections:* Reference encyclopedias, journals, fiction, competitive guides, and digital e-resources.
+  - *Digital Integration:* Computer workstations for accessing digital libraries, research papers, and curated open-source educational software.
+`,
+      },
+      {
+        id: 'ped-8',
+        number: '08',
+        title: 'Qualities & Professional Competencies of a Teacher',
+        slug: 'qualities-and-competencies-of-teacher',
+        readTime: '7 min',
+        summary: 'Teacher as Facilitator (Subidhadata), Shulman pedagogical content knowledge, Daniel Goleman emotional intelligence, and reflective practice.',
+        content: `### 1. Role of the Modern Teacher (NCF 2005 & NEP 2020)
+- In traditional pedagogy, the teacher was an autocratic transmitter of knowledge (*Sage on the stage*).
+- In modern constructivist education, the teacher is a **Facilitator (सुविधादाता - Guide on the side)**:
+  - Fosters democratic classroom dialogue.
+  - Scaffolds learning during cognitive impasse.
+  - Diagnoses individual learning hurdles without labeling or humiliating children.
+
+---
+
+### 2. Lee Shulman's Pedagogical Content Knowledge (PCK)
+Effective teaching requires more than just subject knowledge; it requires the intersection of three domains:
+- **Content Knowledge (CK):** Deep understanding of computer science concepts (e.g., sorting algorithms, SQL joins).
+- **Pedagogical Knowledge (PK):** General understanding of instructional strategies, classroom management, and child psychology.
+- **Pedagogical Content Knowledge (PCK):** Knowing **how to teach** specific computer science concepts using analogies, visualizations, and debugging drills that demystify misconceptions.
+
+---
+
+### 3. Emotional Intelligence in Teaching (Daniel Goleman)
+- **Cognition and Emotion are bi-directionally intertwined:** An anxious, stressed child cannot engage higher-order executive functioning (working memory & prefrontal cortex).
+- **Teacher Competencies:**
+  1. *Self-Awareness:* Recognizing one's own emotional triggers and biases.
+  2. *Self-Regulation:* Maintaining calm during disruptive classroom incidents.
+  3. *Empathy:* Actively sensing students' underlying academic anxieties and socio-emotional challenges.
+`,
+      },
+      {
+        id: 'ped-9',
+        number: '09',
+        title: 'Evaluation & Assessment for Learning: CCE, Rubrics & Portfolios',
+        slug: 'evaluation-assessment-and-cce',
+        readTime: '9 min',
+        summary: 'Assessment FOR vs OF vs AS learning, Continuous and Comprehensive Evaluation (CCE), Diagnostic & Remedial teaching, Portfolio, Rubrics, CRT vs NRT.',
+        content: `### 1. The Prepositional Matrix of Assessment
+
+| Assessment Form | Primary Purpose | Timing | Nature & Feedback |
+| :--- | :--- | :--- | :--- |
+| **Assessment FOR Learning**\\n*(सीखने के लिए आकलन)* | Diagnostic & Pedagogic improvement | **During** teaching-learning process | Formative, descriptive, non-judgmental, identifies gaps to modify teaching |
+| **Assessment OF Learning**\\n*(सीखने का आकलन)* | Grading, certification, and ranking | **At the end** of a term or course | Summative, evaluative, terminal, reports accumulated student achievement |
+| **Assessment AS Learning**\\n*(सीखने के रूप में आकलन)* | Fostering metacognitive self-regulation | Continuous & self-directed | Self-assessment, peer-review, reflecting on one's own problem-solving steps |
+
+---
+
+### 2. Continuous and Comprehensive Evaluation (CCE - सतत एवं व्यापक मूल्यांकन)
+- **Continuous (सतत):** Regularity in assessment across the academic session (Formative assessments, unit quizzes, project milestones).
+- **Comprehensive (व्यापक):** Covers all dimensions of child development:
+  - *Scholastic Domain (शैक्षिक):* Subject knowledge, cognitive competencies, laboratory experiments.
+  - *Co-Scholastic Domain (सह-शैक्षिक):* Life skills, attitudes, values, sports, arts, environmental awareness.
+
+---
+
+### 3. Diagnostic Testing & Remedial Teaching
+$$\\mathbf{Diagnostic\\ Testing\\ (निदानात्मक\\ परीक्षण)} \\implies \\text{Pinpoints specific causes of learning weaknesses and misconceptions}$$
+$$\\mathbf{Remedial\\ Teaching\\ (उपचारात्मक\\ शिक्षण)} \\implies \\text{Targeted corrective instruction and customized practice to eliminate identified gaps}$$
+
+---
+
+### 4. Qualitative Assessment Instruments
+- **Portfolio (पोर्टफोलियो):** A purposeful, cumulative collection of student work (essays, code snippets, drawings, test scores) assembled over time to demonstrate longitudinal growth and self-reflection.
+- **Anecdotal Record (उपाख्यानात्मक अभिलेख):** An objective, factual narrative written by the teacher documenting a specific significant behavioral episode (e.g. how a student resolved a conflict or collaborated during lab work).
+- **Rubrics (रूब्रिक्स):** Explicit, standardized multidimensional scoring guides defining performance criteria at various proficiency levels.
+
+---
+
+### 5. CRT vs NRT (Criterion-Referenced vs Norm-Referenced Tests)
+- **Criterion-Referenced Test (CRT):** Measures performance against a fixed, pre-determined criterion of mastery (e.g., scoring $50\\%$ to qualify Bihar STET, or driving license test).
+- **Norm-Referenced Test (NRT):** Ranks performance relative to a peer group distribution (e.g., percentile rankings in competitive entrance exams).
+`,
+      },
+      {
+        id: 'ped-10',
+        number: '10',
+        title: 'Curriculum Design, NCF 2005 & National Education Policy (NEP 2020)',
+        slug: 'curriculum-ncf-and-nep-2020',
+        readTime: '9 min',
+        summary: 'Curriculum types (Explicit, Hidden, Null, Spiral), NCF 2005 5 core principles, NEP 2020 5+3+3+4 school structure, PARAKH, and 21st Century Skills.',
+        content: `### 1. Curriculum: Concept & Types
+- **Etymology:** Derived from Latin root *"Currere"*, meaning a **racecourse** or a chariot runway run to achieve a desired educational destination.
+- **Four Classical Types:**
+  1. *Explicit / Overt Curriculum:* The written, officially sanctioned textbook syllabus and course structure.
+  2. *Hidden / Covert Curriculum:* The unwritten, informal lessons, social values, and behavioral norms transmitted through the institutional culture (e.g., punctuality, gender roles).
+  3. *Null Curriculum:* Crucial topics and perspectives that are deliberately omitted or excluded from instruction.
+  4. *Spiral Curriculum (Jerome Bruner):* Fundamental concepts introduced early at an intuitive level and revisited repeatedly at increasing depths and sophistication.
+
+---
+
+### 2. NCF 2005 - 5 Guiding Principles (Prof. Yash Pal Committee)
+1. **Connecting knowledge to life outside the school.**
+2. **Ensuring that learning shifts away from rote memorization methods.**
+3. **Enriching the curriculum so that it goes beyond textbooks.**
+4. **Making examinations more flexible and integrated into classroom life.**
+5. **Nurturing an overriding identity informed by caring concerns within the democratic polity of the country.**
+
+---
+
+### 3. National Education Policy 2020 (NEP 2020)
+Drafted under the chairmanship of **Dr. K. Kasturirangan**. Key revolutionary structural reforms:
+- **Ministry Name:** Renamed Ministry of Human Resource Development (MHRD) back to **Ministry of Education**.
+- **New Pedagogical Structure: $5 + 3 + 3 + 4$ (Replacing the historic $10 + 2$ model):**
+
+| Stage | Duration & Age | Classes | Pedagogical Focus & Methodology |
+| :--- | :--- | :--- | :--- |
+| **1. Foundational (बुनियादी)**| **5 Years** (Age $3 - 8$) | 3 yrs Anganwadi + Classes 1 & 2 | Play/activity-based, FLN (NIPUN Bharat: Foundational Literacy & Numeracy) |
+| **2. Preparatory (प्रारंभिक)** | **3 Years** (Age $8 - 11$) | Classes 3, 4, 5 | Play, discovery, activity-based; instruction in mother tongue/regional language |
+| **3. Middle (मध्य)** | **3 Years** (Age $11 - 14$) | Classes 6, 7, 8 | Subject-oriented experiential learning; vocational exposure & coding introduced |
+| **4. Secondary (माध्यमिक)**| **4 Years** (Age $14 - 18$) | Classes 9, 10, 11, 12 | Multidisciplinary flexibility, critical thinking, elimination of hard stream walls |
+
+- **PARAKH:** *Performance Assessment, Review, and Analysis of Knowledge for Holistic Development* - National assessment norm-setting center.
+- **21st Century Skills:** Focuses on the **4Cs**: Critical Thinking, Creativity, Collaboration, and Communication.
+`,
+      },
+      {
+        id: 'ped-11',
+        number: '11',
+        title: 'Factors Affecting Learning: Motivation, Cognitive Theories & Disabilities',
+        slug: 'factors-affecting-learning-and-disabilities',
+        readTime: '10 min',
+        summary: "Maslow's hierarchy, Piaget 4 stages, Kohlberg 3 levels, Vygotsky ZPD/Scaffolding, Gardner 8 intelligences, Learning disabilities (Dyslexia to RPWD 2016), and RTE 2009.",
+        content: `### 1. Motivation: Intrinsic vs Extrinsic & Maslow's Need Hierarchy
+- **Intrinsic Motivation (आंतरिक अभिप्रेरणा):** Self-determined, driven by autonomy, personal interest, curiosity, and the joy of learning itself (*"Locus of control is internal"*).
+- **Extrinsic Motivation (बाहरी अभिप्रेरणा):** Driven by external incentives: grades, monetary prizes, praise, or fear of punishment.
+- **Abraham Maslow's 5-Tier Need Hierarchy (पिरामिड मॉडल):**
+  $$\\text{Physiological (शारीरिक)} \\to \\text{Safety (सुरक्षा)} \\to \\text{Love/Belonging (स्नेह)} \\to \\text{Esteem (आत्मसम्मान)} \\to \\mathbf{\\text{Self-Actualization (आत्म-सिद्धि)}}$$
+
+---
+
+### 2. Jean Piaget's Theory of Cognitive Development
+Children are active mini-scientists (*"Little Scientists"*) constructing schemas through four stages:
+- **Core Adaptive Concepts:**
+  - *Schema (स्कीमा):* Mental blueprint or organized packet of knowledge.
+  - *Assimilation (आत्मसातीकरण):* Fitting new information into an existing schema without changing it.
+  - *Accommodation (समायोजन):* Modifying existing schema to account for conflicting new experiences.
+  - *Equilibration (संतुलन):* State of cognitive balance between assimilation and accommodation.
+- **Piaget's 4 Development Stages:**
+  1. **Sensorimotor (0–2 yrs):** Learning through senses and reflexes. Hallmark: **Object Permanence (वस्तु स्थायित्व)** by 8–12 months.
+  2. **Pre-Operational (2–7 yrs):** Symbolic thought emergence. Hallmarks: **Egocentrism (अहंकेंद्रित)**, Centration, Animism (जीववाद), lack of reversibility.
+  3. **Concrete Operational (7–11 yrs):** Logical thought about tangible, concrete objects. Hallmarks: **Conservation (संरक्षण)**, Reversibility, Classification, Seriation.
+  4. **Formal Operational (11+ yrs):** Abstract thinking, **Hypothetico-deductive reasoning**, proportional thinking.
+
+---
+
+### 3. Lev Vygotsky's Sociocultural Theory
+Cognitive development is socially mediated; social learning precedes biological development.
+- **Zone of Proximal Development (ZPD):** The difference between what a learner can do independently and what they can achieve with guidance from a more capable peer.
+- **Scaffolding (पाड़ / ढांचा):** Temporary support provided by a **More Knowledgeable Other (MKO)** (Jerome Bruner coined the term).
+- **Private Speech (निज भाषण):** Self-talk used by children to regulate their own thinking and behavior.
+
+---
+
+### 4. Lawrence Kohlberg's Moral Development Stages
+Formulated through the moral dilemma of **Heinz** (stealing life-saving medicine for his dying wife):
+- **Level 1: Pre-Conventional (4–10 yrs):**
+  - *Stage 1:* Punishment & Obedience orientation.
+  - *Stage 2:* Instrumental Purpose / Personal Reward (*"Tit-for-Tat"*).
+- **Level 2: Conventional (10–13 yrs):**
+  - *Stage 3:* Good Boy / Nice Girl orientation (seeking social approval).
+  - *Stage 4:* Law and Order orientation (maintaining social order).
+- **Level 3: Post-Conventional (13+ yrs):**
+  - *Stage 5:* Social Contract & Individual Rights.
+  - *Stage 6:* Universal Ethical Principles (conscience-driven moral reasoning).
+*(Note: Criticized by Carol Gilligan for neglecting the female "Ethic of Care").*
+
+---
+
+### 5. Howard Gardner's Theory of Multiple Intelligences
+Rejects unitary IQ testing; proposes **8 distinct independent intelligences**:
+1. *Linguistic (भाषाई)*: Authors, poets, orators.
+2. *Logical-Mathematical (तार्किक-गणितीय)*: Scientists, programmers, mathematicians.
+3. *Spatial (स्थानिक)*: Architects, pilots, sculptors.
+4. *Musical (संगीतिक)*: Composers, musicians, singers.
+5. *Bodily-Kinesthetic (शारीरिक-गतिक)*: Dancers, athletes, surgeons.
+6. *Interpersonal (अंतर्वैयक्तिक)*: Psychologists, teachers, politicians (understanding others).
+7. *Intrapersonal (अंतःवैयक्तिक)*: Philosophers, yogis (understanding one's inner self).
+8. *Naturalistic (प्रकृतिवादी)*: Botanists, environmentalists, farmers.
+
+---
+
+### 6. Specific Learning Disabilities & Legal Frameworks
+- **Dyslexia (डिस्लेक्सिया):** Reading disorder (difficulty decoding phonemes, reversing letters like *b/d*, *saw/was*).
+- **Dysgraphia (डिस्कैलकुलिया):** Writing disability (poor fine-motor pencil grip, irregular letter sizing, illegible output).
+- **Dyscalculia (डिस्कैलकुलिया):** Mathematics disorder (inability to grasp number sense, signs $+/-$, or basic arithmetic).
+- **Dyspraxia (डिस्प्रेक्सिया):** Motor coordination, balance, and fine-motor planning impairment.
+- **Aphasia / Dysphasia (अफेजिया):** Language comprehension and speech expression disorder due to brain trauma.
+- **ADHD:** Attention Deficit Hyperactivity Disorder (short attention span, extreme restlessness, impulsivity).
+- **RPWD Act 2016:** Rights of Persons with Disabilities Act (enacted 15 June 2017) expanded recognized disabilities from 7 to **21 categories**.
+- **RTE Act 2009:** Article 21A, 86th Amendment. Free and compulsory education for ages 6–14 (6–18 for disabled children). Pupil-Teacher Ratio: **30:1** (Primary), **35:1** (Upper Primary).
+`,
+      },
+      {
+        id: 'ped-12',
+        number: '12',
+        title: 'Teaching Aids, BALA & Hands-on Experiential Learning',
+        slug: 'teaching-aids-bala-and-experiential-learning',
+        readTime: '7 min',
+        summary: "Edgar Dale's Cone of Experience, BALA (Building As a Learning Aid), Audio-Visual classification, and hands-on laboratory activities.",
+        content: `### 1. Edgar Dale's Cone of Experience (एडगर डेल का अनुभव शंकु)
+Illustrates learning retention and conceptual progression from direct concrete experiences to abstract symbolic representations:
+
+| Level on Cone | Category of Experience | Concrete / Abstract | Classroom Activity | Average Retention |
+| :--- | :--- | :--- | :--- | :--- |
+| **Base (Bottom)** | **Direct, Purposeful Experiences** | **Most Concrete** | Hands-on laboratory experiments, writing and running real code | **~90%** |
+| | Contrived Experiences | Concrete | Working with physical models, mock computer hardware | ~70% |
+| | Dramatization / Role Play | Concrete | Enacting algorithm steps, role-playing client-server handshakes | ~70% |
+| **Middle** | Demonstrations & Field Trips | Semi-Concrete | Watching teacher debug on projector, visiting a data center | ~50% |
+| | Exhibits & Video / Television | Semi-Abstract | Educational documentaries, animated sorting algorithm visuals | ~30% |
+| **Apex (Top)** | Visual Symbols | Abstract | Flowcharts, architecture block diagrams, Venn diagrams | ~20% |
+| | **Verbal Symbols (Text / Words)** | **Most Abstract** | Reading textbook definitions, listening to a lecture | **~10%** |
+
+---
+
+### 2. BALA (Building As a Learning Aid - बिल्डिंग एज लर्निंग एड)
+- **Concept:** Developing school infrastructure (floors, walls, pillars, staircases, window grills, doors) into active three-dimensional pedagogical learning aids.
+- **Classroom Examples:**
+  - Marking angle protractors on floor door swings ($30^\\circ, 45^\\circ, 90^\\circ$).
+  - Painting number lines, binary sequences, and logic gate truth tables on hallway walls.
+  - Designing staircase steps with mathematical sequences ($2, 4, 8, 16, 32$).
+
+---
+
+### 3. Classification of Teaching-Learning Materials (TLM)
+1. **Auditory Aids (श्रव्य सामग्री):** Radio, audio podcasts, language laboratories.
+2. **Visual Aids (दृश्य सामग्री):**
+   - *Projected:* Slides, Epidiascope, Overhead Projector (OHP).
+   - *Non-Projected:* Black/Whiteboard, Flashcards, Charts, Diorama, Flannel board.
+3. **Audio-Visual Aids (दृश्य-श्रव्य सामग्री):** Interactive smartboards, instructional YouTube videos, multimedia courseware.
+4. **Activity Aids (क्रियात्मक सामग्री):** Field trips, science fairs, live coding competitions.
+`,
+      }
     ],
   },
 

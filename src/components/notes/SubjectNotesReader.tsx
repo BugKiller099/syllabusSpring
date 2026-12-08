@@ -329,7 +329,14 @@ function matchQuestionsForScope(slugOrKeyword: string, questions: Question[]): Q
       lSlug.includes('bloom') ||
       lSlug.includes('teaching') ||
       lSlug.includes('microteaching') ||
-      lSlug.includes('cce')
+      lSlug.includes('cce') ||
+      lSlug.includes('piaget') ||
+      lSlug.includes('kohlberg') ||
+      lSlug.includes('vygotsky') ||
+      lSlug.includes('disabilit') ||
+      lSlug.includes('inclusive') ||
+      lSlug.includes('lesson-plan') ||
+      lSlug.includes('curriculum')
     ) {
       return (
         combined.includes('bloom') ||
@@ -340,7 +347,20 @@ function matchQuestionsForScope(slugOrKeyword: string, questions: Question[]): Q
         combined.includes('curriculum') ||
         combined.includes('learner') ||
         combined.includes('assessment') ||
-        combined.includes('pedagogy')
+        combined.includes('pedagogy') ||
+        combined.includes('piaget') ||
+        combined.includes('kohlberg') ||
+        combined.includes('vygotsky') ||
+        combined.includes('dyslexia') ||
+        combined.includes('inclusive') ||
+        combined.includes('evaluation') ||
+        combined.includes('motivation') ||
+        combined.includes('nep') ||
+        combined.includes('rte') ||
+        combined.includes('gardner') ||
+        combined.includes('heuristic') ||
+        combined.includes('herbart') ||
+        combined.includes('bala')
       );
     }
     if (
@@ -467,26 +487,28 @@ export function SubjectNotesReader({ subject, allQuestions }: SubjectNotesReader
             </div>
 
             {/* Header Right Action Buttons */}
-            <div className="flex items-center gap-2.5">
-              <button
-                className="px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 font-medium transition flex items-center gap-1.5"
-                onClick={() => alert('Feedback reported. Thank you for helping keep SyllabusSpring accurate!')}
-              >
-                <Flag className="w-3.5 h-3.5 text-slate-400" />
-                Report
-              </button>
-              <button
-                className="px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 font-medium transition flex items-center gap-1.5"
-                onClick={() => alert('Suggested topic added to the review queue!')}
-              >
-                <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
-                Suggest
-              </button>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto">
+              <div className="flex items-center gap-2 flex-1 md:flex-initial">
+                <button
+                  className="flex-1 md:flex-initial justify-center px-3 py-2 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 font-medium transition flex items-center gap-1.5"
+                  onClick={() => alert('Feedback reported. Thank you for helping keep SyllabusSpring accurate!')}
+                >
+                  <Flag className="w-3.5 h-3.5 text-slate-400" />
+                  Report
+                </button>
+                <button
+                  className="flex-1 md:flex-initial justify-center px-3 py-2 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 font-medium transition flex items-center gap-1.5"
+                  onClick={() => alert('Suggested topic added to the review queue!')}
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                  Suggest
+                </button>
+              </div>
 
               {/* The Prominent CuriousBytes Red Button */}
               <Button
                 onClick={handleTakeSubjectTest}
-                className="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-lg shadow-rose-900/30 flex items-center gap-2 transition-transform active:scale-95"
+                className="w-full md:w-auto justify-center bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-rose-900/30 flex items-center gap-2 transition-transform active:scale-95"
               >
                 <Flame className="w-4 h-4 fill-white text-white" />
                 <span>Take subject test ({subjectTotalQuestions.length} Qs)</span>
@@ -497,10 +519,40 @@ export function SubjectNotesReader({ subject, allQuestions }: SubjectNotesReader
       </div>
 
       {/* Main 2-Column Content Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+        {/* Mobile Horizontal Topic Pill Selector (Fast 1-touch topic navigation) */}
+        <div className="lg:hidden mb-4">
+          <div className="flex items-center justify-between text-xs text-slate-400 font-bold uppercase tracking-wider mb-2 px-1">
+            <span>Sections & Topics</span>
+            <span className="text-[11px] text-rose-400 font-normal">Swipe to select &rarr;</span>
+          </div>
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1">
+            {subject.topics.map((topic, idx) => {
+              const isActive = idx === activeTopicIndex;
+              return (
+                <button
+                  key={topic.id}
+                  onClick={() => setActiveTopicIndex(idx)}
+                  className={cn(
+                    'flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition-all',
+                    isActive
+                      ? 'bg-rose-600 text-white border-rose-500 shadow-md font-bold ring-1 ring-rose-400'
+                      : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+                  )}
+                >
+                  <span className={cn('font-mono text-[11px]', isActive ? 'text-white' : 'text-rose-400')}>
+                    {topic.number}
+                  </span>
+                  <span className="whitespace-nowrap">{topic.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: CONTENTS Sticky Sidebar (matching Screenshot 2) */}
-          <div className="lg:col-span-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sticky top-36">
+          {/* Left Column: CONTENTS Sticky Sidebar (Desktop Only) */}
+          <div className="hidden lg:block lg:col-span-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sticky top-36">
             <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 px-2 flex items-center justify-between">
               <span>Contents</span>
               <Badge variant="outline" className="text-[10px] bg-slate-800 text-slate-300 border-slate-700">
@@ -538,11 +590,11 @@ export function SubjectNotesReader({ subject, allQuestions }: SubjectNotesReader
           </div>
 
           {/* Right Column: High-Yield Short Notes Reader View & Questions */}
-          <div className="lg:col-span-9 space-y-8">
+          <div className="lg:col-span-9 space-y-6 sm:space-y-8">
             {activeTopic && (
-              <div className="space-y-8">
+              <div className="space-y-6 sm:space-y-8">
                 {/* 1. Structured Notes Card */}
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-8 space-y-6 shadow-xl">
                   {/* Topic Header & Per-Topic Test Button (matching Screenshot 2) */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
                     <div className="space-y-1">
@@ -561,7 +613,7 @@ export function SubjectNotesReader({ subject, allQuestions }: SubjectNotesReader
                     <Button
                       onClick={() => handleTakeTopicTest(activeTopic)}
                       variant="outline"
-                      className="border-rose-500/40 text-rose-300 hover:bg-rose-500/10 hover:text-white hover:border-rose-500 text-xs font-semibold px-4 py-2 rounded-xl self-start sm:self-center transition"
+                      className="w-full sm:w-auto justify-center border-rose-500/40 text-rose-300 hover:bg-rose-500/10 hover:text-white hover:border-rose-500 text-xs font-semibold px-4 py-2 rounded-xl transition"
                     >
                       <Flame className="w-3.5 h-3.5 mr-1.5 text-rose-400" />
                       Take test
@@ -598,7 +650,7 @@ export function SubjectNotesReader({ subject, allQuestions }: SubjectNotesReader
 
                       <Button
                         onClick={() => handleTakeTopicTest(activeTopic)}
-                        className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-md flex items-center gap-1.5 self-start sm:self-center"
+                        className="w-full sm:w-auto justify-center bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg shadow-md flex items-center gap-1.5"
                       >
                         <Flame className="w-3.5 h-3.5 fill-white" />
                         <span>Launch Topic Test ({activeTopicQuestions.length} Qs)</span>

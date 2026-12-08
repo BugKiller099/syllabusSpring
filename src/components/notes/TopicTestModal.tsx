@@ -55,24 +55,24 @@ export function TopicTestModal({
   const isAnswered = selectedKey !== null && selectedKey !== undefined;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-4xl max-h-[96vh] sm:max-h-[92vh] flex flex-col bg-slate-900 border border-slate-800 rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden text-slate-100">
         {/* Modal Top Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/80 bg-slate-950/70">
-          <div className="flex items-center gap-3">
-            <span className="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider rounded bg-rose-500/10 text-rose-400 border border-rose-500/30 flex items-center gap-1">
+        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-800/80 bg-slate-950/70 gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <span className="shrink-0 px-2 py-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider rounded bg-rose-500/10 text-rose-400 border border-rose-500/30 flex items-center gap-1">
               <Flame className="w-3 h-3 fill-rose-500 text-rose-500" />
               TEST
             </span>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">{title}</h2>
-              {subtitle && <p className="text-xs text-slate-400">{subtitle}</p>}
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm sm:text-lg font-bold text-white tracking-tight truncate">{title}</h2>
+              {subtitle && <p className="text-[11px] sm:text-xs text-slate-400 truncate">{subtitle}</p>}
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="text-xs font-medium text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700">
-              {total} questions
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            <span className="text-[11px] sm:text-xs font-medium text-slate-400 bg-slate-800/80 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-slate-700 whitespace-nowrap">
+              {total} Qs
             </span>
             <button
               onClick={onClose}
@@ -85,7 +85,7 @@ export function TopicTestModal({
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-8 space-y-6">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 md:p-8 space-y-5 sm:space-y-6">
           {total === 0 ? (
             <div className="py-16 text-center space-y-3">
               <HelpCircle className="w-12 h-12 text-slate-600 mx-auto" />
@@ -210,8 +210,8 @@ export function TopicTestModal({
         </div>
 
         {/* Modal Bottom Footer Navigation */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-slate-800/80 bg-slate-950/80">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-t border-slate-800/80 bg-slate-950/80 gap-3">
+          <div className="flex items-center justify-between sm:justify-start gap-2 text-xs text-slate-400">
             <span>
               Question <strong className="text-white">{currentIndex + 1}</strong> of{' '}
               <strong className="text-white">{total}</strong>
@@ -220,13 +220,13 @@ export function TopicTestModal({
             <span>{answeredCount} answered</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
               disabled={currentIndex === 0}
-              className="bg-slate-900 border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-40"
+              className="w-full sm:w-auto bg-slate-900 border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-40 text-xs sm:text-sm h-9"
             >
               <ChevronLeft className="w-4 h-4 mr-1" />
               Previous
@@ -235,9 +235,9 @@ export function TopicTestModal({
               size="sm"
               onClick={() => setCurrentIndex((prev) => Math.min(total - 1, prev + 1))}
               disabled={currentIndex === total - 1}
-              className="bg-rose-600 hover:bg-rose-700 text-white font-medium disabled:opacity-40"
+              className="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-medium disabled:opacity-40 text-xs sm:text-sm h-9"
             >
-              Next Question
+              Next
               <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           </div>

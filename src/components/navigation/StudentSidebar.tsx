@@ -17,6 +17,7 @@ import {
   Clock,
   ChevronRight,
   LogOut,
+  Award,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -44,6 +45,7 @@ export function StudentSidebar({ className }: StudentSidebarProps) {
 
   const navItems = [
     { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { label: 'BPSC TRE 4.0 Hub', href: '/bpsc-tre', icon: Award, isBpsc: true },
     { label: 'Syllabus Explorer', href: '/exams/bihar-stet-2026', icon: BookMarked },
     { label: 'Short Notes (CuriousBytes)', href: '/notes', icon: BookOpen },
     { label: 'PYQ Explorer', href: '/pyq-explorer', icon: FileText },
@@ -62,17 +64,40 @@ export function StudentSidebar({ className }: StudentSidebarProps) {
       )}
     >
       <div className="space-y-6">
-        {/* Active Exam Badge */}
-        <div className="rounded-lg bg-blue-50/80 border border-blue-100 p-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-blue-800 uppercase tracking-wider">
-            <GraduationCap className="h-4 w-4 text-blue-600" />
-            Target Exam
+        {/* Active Exam Selector / Dual Track */}
+        <div className="rounded-xl bg-gradient-to-br from-slate-50 to-blue-50/50 border border-slate-200 p-3 space-y-2.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-700 uppercase tracking-wider">
+            <span className="flex items-center gap-1.5">
+              <GraduationCap className="h-4 w-4 text-blue-600" />
+              Target Exams
+            </span>
+            <Link href="/exams" className="text-[10px] text-blue-600 hover:underline lowercase font-medium">
+              view all
+            </Link>
           </div>
-          <div className="mt-1 font-bold text-slate-900 text-sm">
-            Bihar STET 2026
-          </div>
-          <div className="text-xs text-slate-500">
-            Paper II — Computer Science
+          <div className="grid grid-cols-2 gap-1.5">
+            <Link
+              href="/exams/bihar-stet-2026"
+              className={cn(
+                'rounded-lg p-2 text-center text-xs font-bold transition-all border block',
+                pathname.includes('stet')
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-blue-50'
+              )}
+            >
+              STET 2026
+            </Link>
+            <Link
+              href="/bpsc-tre"
+              className={cn(
+                'rounded-lg p-2 text-center text-xs font-bold transition-all border block',
+                pathname.includes('bpsc')
+                  ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                  : 'bg-white text-amber-800 border-amber-200 hover:bg-amber-50'
+              )}
+            >
+              BPSC TRE 4.0
+            </Link>
           </div>
         </div>
 
@@ -92,14 +117,28 @@ export function StudentSidebar({ className }: StudentSidebarProps) {
                 className={cn(
                   'flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? item.isBpsc
+                      ? 'bg-amber-600 text-white shadow-sm'
+                      : 'bg-blue-600 text-white shadow-sm'
+                    : item.isBpsc
+                      ? 'text-amber-800 hover:bg-amber-50 hover:text-amber-950 font-semibold'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 )}
               >
                 <div className="flex items-center gap-3">
-                  <Icon className={cn('h-4 w-4', isActive ? 'text-white' : 'text-slate-400')} />
+                  <Icon
+                    className={cn(
+                      'h-4 w-4',
+                      isActive ? 'text-white' : item.isBpsc ? 'text-amber-600' : 'text-slate-400'
+                    )}
+                  />
                   <span>{item.label}</span>
                 </div>
+                {item.isBpsc && !isActive && (
+                  <span className="text-[10px] bg-amber-100 text-amber-800 font-extrabold px-1.5 py-0.2 rounded">
+                    NEW
+                  </span>
+                )}
                 {isActive && <ChevronRight className="h-3.5 w-3.5 opacity-80" />}
               </Link>
             );

@@ -5,9 +5,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ContentService } from '@/lib/services/contentService';
+import { cn } from '@/lib/utils';
 
 export default async function ExamsPage() {
   const exams = await ContentService.getExams();
+  const examWithPapers = await Promise.all(
+    exams.map(async (exam) => ({
+      exam,
+      papers: await ContentService.getPapersByExamId(exam.id),
+    }))
+  );
 
   return (
     <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
@@ -25,18 +32,20 @@ export default async function ExamsPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {exams.map(async (exam) => {
-            const papers = await ContentService.getPapersByExamId(exam.id);
+          {examWithPapers.map(({ exam, papers }) => {
+            const isBpsc = exam.slug.includes('bpsc');
 
             return (
-              <Card key={exam.id} className="hover:shadow-md transition-shadow border-slate-200">
+              <Card key={exam.id} className="hover:shadow-md transition-shadow border-slate-200 flex flex-col justify-between">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <Badge variant="published">Enrolling & Active</Badge>
-                    <span className="text-xs text-slate-400 font-medium">BSEB Official Syllabus</span>
+                    <span className="text-xs text-slate-400 font-medium">
+                      {isBpsc ? 'BPSC Official Pattern (5 Options)' : 'BSEB Official Syllabus'}
+                    </span>
                   </div>
                   <CardTitle className="text-xl mt-2 flex items-center gap-2">
-                    <GraduationCap className="h-5 w-5 text-blue-600" />
+                    <GraduationCap className={cn('h-5 w-5', isBpsc ? 'text-amber-600' : 'text-blue-600')} />
                     {exam.name}
                   </CardTitle>
                   <CardDescription className="line-clamp-2">
@@ -45,21 +54,30 @@ export default async function ExamsPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="rounded-lg bg-slate-50 p-3 border border-slate-100 space-y-1.5 text-xs text-slate-600">
-                    <div className="font-semibold text-slate-800">Available Papers:</div>
+                    <div className="font-semibold text-slate-800">Available Papers & Structure:</div>
                     {papers.map((p) => (
                       <div key={p.id} className="flex items-center gap-1.5">
-                        <CheckCircle className="h-3.5 w-3.5 text-emerald-600" />
+                        <CheckCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                         <span>{p.name} ({p.total_marks} Marks / {p.duration_minutes} Mins)</span>
                       </div>
                     ))}
                   </div>
 
-                  <Link href={`/exams/${exam.slug}`} className="block">
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                      Enter Syllabus & Topics
-                      <ArrowRight className="h-4 w-4 ml-1.5" />
-                    </Button>
-                  </Link>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    {isBpsc && (
+                      <Link href="/bpsc-tre" className="flex-1">
+                        <Button variant="outline" className="w-full border-amber-300 text-amber-700 hover:bg-amber-50">
+                          BPSC TRE Hub
+                        </Button>
+                      </Link>
+                    )}
+                    <Link href={`/exams/${exam.slug}`} className="flex-1">
+                      <Button className={cn('w-full text-white', isBpsc ? 'bg-amber-600 hover:bg-amber-700' : 'bg-blue-600 hover:bg-blue-700')}>
+                        Enter Syllabus & Topics
+                        <ArrowRight className="h-4 w-4 ml-1.5" />
+                      </Button>
+                    </Link>
+                  </div>
                 </CardContent>
               </Card>
             );

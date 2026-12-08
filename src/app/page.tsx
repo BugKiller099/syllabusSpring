@@ -11,6 +11,7 @@ import {
   Layers,
   CheckCircle2,
   Lock,
+  Award,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -22,9 +23,18 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28 border-b border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/70 px-4 py-1.5 text-xs font-semibold text-blue-700 shadow-xs">
-            <GraduationCap className="h-4 w-4" />
-            <span>Targeting Bihar STET 2026 (Paper II Computer Science & Art of Teaching)</span>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/70 px-4 py-1.5 text-xs font-semibold text-blue-700 shadow-xs">
+              <GraduationCap className="h-4 w-4" />
+              <span>Bihar STET 2026 (Eligibility Gateway)</span>
+            </div>
+            <Link
+              href="/bpsc-tre"
+              className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-4 py-1.5 text-xs font-bold text-amber-900 shadow-xs hover:bg-amber-100 transition-colors"
+            >
+              <Award className="h-4 w-4 text-amber-600" />
+              <span>New: BPSC TRE 4.0 Module (PGT CS 150M)</span>
+            </Link>
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-tight sm:leading-none">
@@ -38,10 +48,16 @@ export default function HomePage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-            <Link href="/exams/bihar-stet-2026">
+            <Link href="/exams">
               <Button size="lg" className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 shadow-sm">
                 Explore Syllabus & Topics
                 <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            </Link>
+            <Link href="/bpsc-tre">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto border-amber-400 bg-amber-50/50 hover:bg-amber-100/70 text-amber-900 font-bold px-8">
+                <Award className="h-4 w-4 mr-2 text-amber-600" />
+                BPSC TRE 4.0 Hub
               </Button>
             </Link>
             <Link href="/dashboard">
@@ -118,27 +134,70 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured Exam Scheme Callout */}
+      {/* Dual Featured Exam Schemes Callout */}
       <section className="py-12 bg-white border-t border-slate-200 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50/50 p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
-          <div className="space-y-3 max-w-xl">
-            <Badge variant="outline" className="bg-blue-600 text-white border-transparent text-xs">
-              Configured & Ready
-            </Badge>
-            <h3 className="text-2xl font-bold text-slate-900">
-              Bihar STET 2026 (Paper II) Complete Curriculum
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              100 Marks Computer Science (COA, Programming, DSA, DBMS, OS, Networks, Software Engineering) + 50 Marks Art of Teaching & General Competencies.
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className="text-center space-y-1">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              Target Career Pathways
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
+              Choose your target examination to access structured, syllabus-mapped preparation.
             </p>
           </div>
 
-          <Link href="/exams/bihar-stet-2026">
-            <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold whitespace-nowrap shadow-sm">
-              Start Studying Now
-              <ArrowRight className="h-4 w-4 ml-2" />
-            </Button>
-          </Link>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Track 1: Bihar STET 2026 */}
+            <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50/40 p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-xs">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Badge variant="outline" className="bg-blue-600 text-white border-transparent text-xs">
+                    Eligibility Gateway
+                  </Badge>
+                  <span className="text-xs font-semibold text-blue-700">150 Marks (4-Option)</span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
+                  Bihar STET 2026 (Paper II PGT CS)
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  100 Marks Core CS + 50 Marks Art of Teaching & Other Skills. Prerequisite qualification certificate for Bihar teacher appointments.
+                </p>
+              </div>
+
+              <Link href="/exams/bihar-stet-2026">
+                <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm">
+                  Explore STET Syllabus & Notes
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+
+            {/* Track 2: BPSC TRE 4.0 */}
+            <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50/40 p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-xs">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Badge variant="outline" className="bg-amber-600 text-white border-transparent text-xs">
+                    Direct Permanent Selection
+                  </Badge>
+                  <span className="text-xs font-bold text-amber-900">150 Marks (5-Option)</span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                  <Award className="h-6 w-6 text-amber-600" />
+                  BPSC TRE 4.0 (Computer Science)
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  30M Language Qualifying + 40M General Studies + 80M Computer Science Core. Final merit ranking computed out of 120 marks. Authentic PYQs from TRE 1.0, 2.0 & 3.0.
+                </p>
+              </div>
+
+              <Link href="/bpsc-tre">
+                <Button size="lg" className="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-sm">
+                  Launch BPSC TRE 4.0 Hub
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

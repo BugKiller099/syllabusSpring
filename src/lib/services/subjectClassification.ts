@@ -1,5 +1,6 @@
 import { Question } from '@/types/database';
 import { INITIAL_TOPICS, INITIAL_CHAPTERS } from './mockData';
+import { BPSC_TOPICS, BPSC_CHAPTERS } from './bpscTreData';
 
 export interface SubjectCategory {
   id: string;
@@ -77,14 +78,14 @@ export const SUBJECT_CATEGORIES: SubjectCategory[] = [
   },
 ];
 
-// Pre-build O(1) lookup tables
+// Pre-build O(1) lookup tables (combining STET & BPSC)
 const topicToChapterId: Record<string, string> = {};
-INITIAL_TOPICS.forEach((t) => {
+[...INITIAL_TOPICS, ...BPSC_TOPICS].forEach((t) => {
   topicToChapterId[t.id] = t.chapter_id;
 });
 
 const chapterIdToSlug: Record<string, string> = {};
-INITIAL_CHAPTERS.forEach((c) => {
+[...INITIAL_CHAPTERS, ...BPSC_CHAPTERS].forEach((c) => {
   chapterIdToSlug[c.id] = c.slug;
 });
 
@@ -99,16 +100,35 @@ export function getSubjectKeyForQuestion(q: Question): string {
   const slug = chapterIdToSlug[chapterId];
   if (!slug) return 'other-skills';
 
-  if (slug === 'os') return 'os';
-  if (slug === 'networks') return 'networks';
-  if (slug === 'dbms') return 'dbms';
-  if (slug === 'dsa') return 'dsa';
-  if (slug === 'coa') return 'coa';
-  if (slug === 'se-web') return 'se-web';
+  if (slug === 'os' || slug === 'bpsc-operating-systems') return 'os';
+  if (slug === 'networks' || slug === 'bpsc-computer-networks-security') return 'networks';
+  if (slug === 'dbms' || slug === 'bpsc-dbms-sql') return 'dbms';
+  if (
+    slug === 'dsa' ||
+    slug === 'bpsc-data-structures-algorithms' ||
+    slug === 'bpsc-oop-cpp-python' ||
+    slug === 'bpsc-emerging-trends-computing'
+  )
+    return 'dsa';
+  if (slug === 'coa' || slug === 'bpsc-coa-digital-logic') return 'coa';
+  if (slug === 'se-web' || slug === 'bpsc-software-eng-web') return 'se-web';
   if (['teaching-learning-process', 'blooms-taxonomy', 'teaching-methods', 'evaluation-assessment'].includes(slug)) {
     return 'art-of-teaching';
   }
-  if (['gk-bihar', 'evs', 'math-aptitude', 'logical-reasoning'].includes(slug)) {
+  if (
+    [
+      'gk-bihar',
+      'evs',
+      'math-aptitude',
+      'logical-reasoning',
+      'bpsc-elementary-math-reasoning',
+      'bpsc-general-science',
+      'bpsc-national-movement-bihar-history',
+      'bpsc-geography-environment',
+      'bpsc-general-english',
+      'bpsc-general-hindi',
+    ].includes(slug)
+  ) {
     return 'other-skills';
   }
   return 'other-skills';
@@ -134,6 +154,42 @@ export interface OfficialYearPaper {
 }
 
 export const OFFICIAL_YEAR_PAPERS: OfficialYearPaper[] = [
+  {
+    id: 'bpsc-tre-3-full',
+    year: 2024,
+    shiftTitle: 'BPSC TRE 3.0 (22-Jul-2024 PGT 11–12)',
+    shortLabel: 'TRE 3.0 (2024)',
+    durationMinutes: 90,
+    questionCount: 80,
+    isAuthentic: true,
+    statusBadge: 'BPSC 11–12 • 80 CS Qs',
+    filterShiftPattern: 'TRE 3.0',
+    description: 'All 80 authentic Core Computer Science questions (Q71–Q150, Set-E) from BPSC TRE 3.0 Higher Secondary (Classes 11–12) held on 22 July 2024 with 5-option format and Official Final Answer Key.',
+  },
+  {
+    id: 'bpsc-tre-2-full',
+    year: 2023,
+    shiftTitle: 'BPSC TRE 2.0 (15-Dec-2023 PGT 11–12)',
+    shortLabel: 'TRE 2.0 (2023)',
+    durationMinutes: 90,
+    questionCount: 80,
+    isAuthentic: true,
+    statusBadge: 'BPSC 11–12 • 80 CS Qs',
+    filterShiftPattern: 'TRE 2.0',
+    description: 'All 80 authentic Core Computer Science questions (Q71–Q150, Series-A) from BPSC TRE 2.0 Higher Secondary (Classes 11–12) held on 15 December 2023 with verified answer keys.',
+  },
+  {
+    id: 'bpsc-tre-1-full',
+    year: 2023,
+    shiftTitle: 'BPSC TRE 1.0 (26-Aug-2023 PGT 11–12)',
+    shortLabel: 'TRE 1.0 (2023)',
+    durationMinutes: 90,
+    questionCount: 80,
+    isAuthentic: true,
+    statusBadge: 'BPSC 11–12 • 80 CS Qs',
+    filterShiftPattern: 'TRE 1.0',
+    description: 'All 80 authentic Core Computer Science questions (Q41–Q120, Series-A) from BPSC TRE 1.0 Higher Secondary (Classes 11–12) held on 26 August 2023 with Official Final Answer Key.',
+  },
   {
     id: 'stet-2024-nov07-s1',
     year: 2024,

@@ -59,29 +59,29 @@ export function AnalyticsClient() {
   return (
     <div className="space-y-6">
       {/* View Switcher Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-1.5 bg-slate-200/70 rounded-2xl w-fit">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 bg-slate-200/70 rounded-2xl w-full sm:w-fit">
         <button
           onClick={() => setActiveView('intelligence')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm ${
+          className={`flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm ${
             activeView === 'intelligence'
               ? 'bg-slate-950 text-white shadow-slate-900/20'
               : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
           }`}
         >
-          <Flame className={`w-4 h-4 ${activeView === 'intelligence' ? 'text-rose-500 fill-rose-500' : 'text-slate-400'}`} />
-          Bihar STET Exam Intelligence (PYQ Analysis)
+          <Flame className={`w-4 h-4 shrink-0 ${activeView === 'intelligence' ? 'text-rose-500 fill-rose-500' : 'text-slate-400'}`} />
+          <span>Bihar STET Exam Intelligence</span>
         </button>
 
         <button
           onClick={() => setActiveView('diagnostics')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+          className={`flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
             activeView === 'diagnostics'
               ? 'bg-white text-slate-900 shadow-sm'
               : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
           }`}
         >
-          <BarChart3 className="w-4 h-4 text-blue-600" />
-          My Practice Diagnostics & Progress
+          <BarChart3 className="w-4 h-4 shrink-0 text-blue-600" />
+          <span>My Practice Diagnostics & Progress</span>
         </button>
       </div>
 

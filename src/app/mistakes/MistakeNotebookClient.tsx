@@ -76,16 +76,16 @@ export function MistakeNotebookClient({ initialMistakes }: MistakeNotebookClient
       </div>
 
       {/* Filter Tabs by Category */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="text-slate-500 font-medium mr-1">Error Category:</span>
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 text-xs overflow-x-auto scrollbar-none pb-1 sm:pb-0 sm:flex-wrap -mx-1 px-1">
+          <span className="text-slate-500 font-medium mr-1 shrink-0">Error:</span>
           {(['all', 'conceptual', 'application', 'calculation', 'misread', 'guessing'] as const).map(
             (cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 font-medium transition-colors cursor-pointer',
+                  'rounded-lg px-2.5 sm:px-3 py-1 sm:py-1.5 font-medium transition-colors cursor-pointer shrink-0 text-xs',
                   selectedCategory === cat
                     ? 'bg-amber-600 text-white shadow-xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -97,11 +97,11 @@ export function MistakeNotebookClient({ initialMistakes }: MistakeNotebookClient
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-2 text-xs w-full sm:w-auto">
           <select
             value={filterReviewed}
             onChange={(e) => setFilterReviewed(e.target.value as any)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700"
+            className="w-full sm:w-auto rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700 text-xs"
           >
             <option value="pending">Awaiting Revision</option>
             <option value="reviewed">Mastered / Reviewed</option>
