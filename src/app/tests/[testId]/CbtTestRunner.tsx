@@ -22,6 +22,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { cn, formatDuration } from '@/lib/utils';
 import { QuestionCard } from '@/components/questions/QuestionCard';
+import { StimulusPane } from '@/components/questions/StimulusPane';
 
 interface CbtTestRunnerProps {
   test: Test;
@@ -39,8 +40,12 @@ export function CbtTestRunner({ test, questions }: CbtTestRunnerProps) {
   });
   const [secondsRemaining, setSecondsRemaining] = useState(test.duration_minutes * 60);
   const [timeSpent, setTimeSpent] = useState(0);
+  const [questionTimes, setQuestionTimes] = useState<Record<string, number>>({});
+  const [showHindi, setShowHindi] = useState(true);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showMobilePalette, setShowMobilePalette] = useState(false);
+
+  const currentQId = questions[currentIndex]?.id;
 
   // Timer countdown
   useEffect(() => {
@@ -56,10 +61,16 @@ export function CbtTestRunner({ test, questions }: CbtTestRunnerProps) {
         return prev - 1;
       });
       setTimeSpent((prev) => prev + 1);
+      if (currentQId) {
+        setQuestionTimes((prev) => ({
+          ...prev,
+          [currentQId]: (prev[currentQId] || 0) + 1,
+        }));
+      }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isSubmitted]);
+  }, [isSubmitted, currentQId]);
 
   const currentQ = questions[currentIndex];
 
@@ -119,6 +130,28 @@ export function CbtTestRunner({ test, questions }: CbtTestRunnerProps) {
   const handleFinalSubmit = () => {
     setIsSubmitted(true);
     setShowConfirmModal(false);
+    const payload = {
+      testId: test.id,
+      score,
+      totalTimeSec: timeSpent,
+      responses: questions.map((q) => {
+        const chosen = userAnswers[q.id];
+        const correctOpt = q.options?.find((o) => o.is_correct);
+        const ok = Boolean(chosen && chosen === correctOpt?.option_key);
+        return {
+          questionId: q.id,
+          topicId: q.topic_id,
+          isCorrect: ok,
+          marksAwarded: ok ? Number(q.marks || 1) : 0,
+          timeSpentSec: questionTimes[q.id] || 0,
+        };
+      }),
+    };
+    fetch('/api/tests/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch(() => null);
   };
 
   // Evaluation calculations
@@ -275,6 +308,15 @@ export function CbtTestRunner({ test, questions }: CbtTestRunnerProps) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowHindi((h) => !h)}
+              className="text-xs h-8 px-2.5"
+            >
+              {showHindi ? 'EN + HI' : 'EN Only'}
+            </Button>
             {/* Timer Badge */}
             <div
               className={cn(
@@ -311,15 +353,29 @@ export function CbtTestRunner({ test, questions }: CbtTestRunnerProps) {
 
       {/* Main Split Interface */}
       <div className="flex-1 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-4 gap-4 p-3 sm:p-4">
-        {/* Left 3 cols: Question Area */}
+        {/* Left 3 cols: Question Area (or Split-Pane RC/DI when stimulus is present) */}
         <div className="lg:col-span-3 space-y-4">
-          {currentQ && (
-            <QuestionCard
-              question={currentQ}
-              mode="cbt"
-              selectedOptionKey={userAnswers[currentQ.id]}
-              onSelectOption={handleSelectOption}
-            />
+          {currentQ && currentQ.stimulus_payload && (currentQ.stimulus_payload.passage_text || currentQ.stimulus_payload.rows) ? (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+              <StimulusPane stimulus={currentQ.stimulus_payload} showHindi={showHindi} />
+              <QuestionCard
+                question={currentQ}
+                mode="cbt"
+                showHindi={showHindi}
+                selectedOptionKey={userAnswers[currentQ.id]}
+                onSelectOption={handleSelectOption}
+              />
+            </div>
+          ) : (
+            currentQ && (
+              <QuestionCard
+                question={currentQ}
+                mode="cbt"
+                showHindi={showHindi}
+                selectedOptionKey={userAnswers[currentQ.id]}
+                onSelectOption={handleSelectOption}
+              />
+            )
           )}
 
           {/* Action Navigation Bar */}

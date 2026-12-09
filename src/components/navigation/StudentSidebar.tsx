@@ -45,14 +45,17 @@ export function StudentSidebar({ className }: StudentSidebarProps) {
 
   const navItems = [
     { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { label: 'Paper 1 Adaptive', href: '/onboarding/paper-1', icon: GraduationCap, isNet: true },
     { label: 'BPSC TRE 4.0 Hub', href: '/bpsc-tre', icon: Award, isBpsc: true },
-    { label: 'Syllabus Explorer', href: '/exams/bihar-stet-2026', icon: BookMarked },
+    { label: 'Syllabus Explorer', href: '/exams/ugc-net', icon: BookMarked },
     { label: 'Short Notes (CuriousBytes)', href: '/notes', icon: BookOpen },
-    { label: 'PYQ Explorer', href: '/pyq-explorer', icon: FileText },
-    { label: 'Practice & Quizzes', href: '/practice', icon: PenTool },
+    { label: 'PYQ Explorer', href: '/pyq-explorer?exam=ugc-net', icon: FileText },
+    { label: 'Practice & Quizzes', href: '/practice?exam=ugc-net', icon: PenTool },
     { label: 'Mistake Notebook', href: '/mistakes', icon: AlertCircle },
     { label: 'Bookmarks', href: '/bookmarks', icon: Bookmark },
     { label: 'Analytics', href: '/analytics', icon: BarChart3 },
+    { label: 'Cohort Mentor', href: '/mentor/cohorts', icon: Award },
+    { label: 'Pro & Cohort Plans', href: '/pricing', icon: Clock },
     { label: 'Profile & Settings', href: '/profile', icon: User },
   ];
 
@@ -75,28 +78,39 @@ export function StudentSidebar({ className }: StudentSidebarProps) {
               view all
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-3 gap-1.5">
+            <Link
+              href="/exams/ugc-net"
+              className={cn(
+                'rounded-lg p-1.5 text-center text-[11px] font-bold transition-all border block',
+                pathname.includes('ugc-net') || pathname.includes('paper-1')
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                  : 'bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-50'
+              )}
+            >
+              UGC NET
+            </Link>
             <Link
               href="/exams/bihar-stet-2026"
               className={cn(
-                'rounded-lg p-2 text-center text-xs font-bold transition-all border block',
+                'rounded-lg p-1.5 text-center text-[11px] font-bold transition-all border block',
                 pathname.includes('stet')
                   ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-blue-50'
               )}
             >
-              STET 2026
+              STET 26
             </Link>
             <Link
               href="/bpsc-tre"
               className={cn(
-                'rounded-lg p-2 text-center text-xs font-bold transition-all border block',
+                'rounded-lg p-1.5 text-center text-[11px] font-bold transition-all border block',
                 pathname.includes('bpsc')
                   ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
                   : 'bg-white text-amber-800 border-amber-200 hover:bg-amber-50'
               )}
             >
-              BPSC TRE 4.0
+              BPSC 4.0
             </Link>
           </div>
         </div>
@@ -105,10 +119,11 @@ export function StudentSidebar({ className }: StudentSidebarProps) {
         <nav className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
+            const baseHref = item.href.split('?')[0];
             const isActive =
-              item.href === '/dashboard'
+              baseHref === '/dashboard'
                 ? pathname === '/dashboard'
-                : pathname.startsWith(item.href);
+                : pathname.startsWith(baseHref);
 
             return (
               <Link
@@ -119,10 +134,14 @@ export function StudentSidebar({ className }: StudentSidebarProps) {
                   isActive
                     ? item.isBpsc
                       ? 'bg-amber-600 text-white shadow-sm'
-                      : 'bg-blue-600 text-white shadow-sm'
+                      : item.isNet
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'bg-blue-600 text-white shadow-sm'
                     : item.isBpsc
                       ? 'text-amber-800 hover:bg-amber-50 hover:text-amber-950 font-semibold'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      : item.isNet
+                        ? 'text-emerald-800 hover:bg-emerald-50 font-semibold'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 )}
               >
                 <div className="flex items-center gap-3">

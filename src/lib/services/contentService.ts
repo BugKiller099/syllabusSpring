@@ -20,6 +20,16 @@ import {
   BPSC_NOTES,
 } from './bpscTreData';
 import {
+  UGC_NET_EXAM,
+  UGC_NET_PAPERS,
+  UGC_NET_SUBJECTS,
+  UGC_NET_CHAPTERS,
+  UGC_NET_TOPICS,
+  UGC_NET_QUESTIONS,
+  UGC_NET_TESTS,
+  UGC_NET_NOTES,
+} from './ugcNetData';
+import {
   Exam,
   ExamPaper,
   Subject,
@@ -30,15 +40,15 @@ import {
   Test,
 } from '@/types/database';
 
-// Combined registry: STET 2026 + BPSC TRE 4.0
-const ALL_EXAMS: Exam[] = [...INITIAL_EXAMS, BPSC_EXAM];
-const ALL_PAPERS: ExamPaper[] = [...INITIAL_PAPERS, ...BPSC_PAPERS];
-const ALL_SUBJECTS: Subject[] = [...INITIAL_SUBJECTS, ...BPSC_SUBJECTS];
-const ALL_CHAPTERS: Chapter[] = [...INITIAL_CHAPTERS, ...BPSC_CHAPTERS];
-const ALL_TOPICS: Topic[] = [...INITIAL_TOPICS, ...BPSC_TOPICS];
-const ALL_NOTES: RevisionNote[] = [...INITIAL_NOTES, ...BPSC_NOTES];
-const ALL_QUESTIONS: Question[] = [...INITIAL_QUESTIONS, ...BPSC_QUESTIONS];
-const ALL_TESTS: Test[] = [...INITIAL_TESTS, ...BPSC_TESTS];
+// Combined registry: STET 2026 + BPSC TRE 4.0 + UGC NET Paper 1
+const ALL_EXAMS: Exam[] = [...INITIAL_EXAMS, BPSC_EXAM, UGC_NET_EXAM];
+const ALL_PAPERS: ExamPaper[] = [...INITIAL_PAPERS, ...BPSC_PAPERS, ...UGC_NET_PAPERS];
+const ALL_SUBJECTS: Subject[] = [...INITIAL_SUBJECTS, ...BPSC_SUBJECTS, ...UGC_NET_SUBJECTS];
+const ALL_CHAPTERS: Chapter[] = [...INITIAL_CHAPTERS, ...BPSC_CHAPTERS, ...UGC_NET_CHAPTERS];
+const ALL_TOPICS: Topic[] = [...INITIAL_TOPICS, ...BPSC_TOPICS, ...UGC_NET_TOPICS];
+const ALL_NOTES: RevisionNote[] = [...INITIAL_NOTES, ...BPSC_NOTES, ...UGC_NET_NOTES];
+const ALL_QUESTIONS: Question[] = [...INITIAL_QUESTIONS, ...BPSC_QUESTIONS, ...UGC_NET_QUESTIONS];
+const ALL_TESTS: Test[] = [...INITIAL_TESTS, ...BPSC_TESTS, ...UGC_NET_TESTS];
 
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -295,6 +305,20 @@ export class ContentService {
     return ALL_NOTES.filter((n) => topicIds.includes(n.topic_id) && n.status === 'published');
   }
 
+  static async getNotesForExam(examSlug: string): Promise<RevisionNote[]> {
+    if (examSlug === 'ugc-net') {
+      return UGC_NET_NOTES.filter((n) => n.status === 'published');
+    }
+    const exam = await this.getExamBySlug(examSlug);
+    if (!exam) return [];
+    const papers = await this.getPapersByExamId(exam.id);
+    const subjects = papers[0] ? await this.getSubjectsByPaperId(papers[0].id) : [];
+    const chapterLists = await Promise.all(subjects.map((s) => this.getChaptersBySubjectId(s.id)));
+    const topicLists = await Promise.all(chapterLists.flat().map((c) => this.getTopicsByChapterId(c.id)));
+    const topicIds = new Set(topicLists.flat().map((t) => t.id));
+    return ALL_NOTES.filter((n) => topicIds.has(n.topic_id) && n.status === 'published');
+  }
+
   // Questions (with options, sources, and explanations joined)
   static async getQuestions(filters?: {
     chapterId?: string;
@@ -422,6 +446,7 @@ export class ContentService {
 
   // Tests
   static async getTestsByPaperId(paperId: string): Promise<Test[]> {
+    const localTests = ALL_TESTS.filter((t) => t.exam_paper_id === paperId && t.status === 'published');
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -430,15 +455,23 @@ export class ContentService {
           .select('*')
           .eq('exam_paper_id', paperId)
           .eq('status', 'published');
-        if (!error && data && data.length > 0) return data as Test[];
+        if (!error && data && data.length > 0) {
+          const list = [...(data as Test[])];
+          for (const lt of localTests) {
+            if (!list.some((rt) => rt.id === lt.id)) list.push(lt);
+          }
+          return list;
+        }
       } catch (e) {
         console.warn('Falling back for tests:', e);
       }
     }
-    return ALL_TESTS.filter((t) => t.exam_paper_id === paperId && t.status === 'published');
+    return localTests;
   }
 
   static async getTestById(id: string): Promise<Test | undefined> {
+    const localTest = ALL_TESTS.find((t) => t.id === id);
+    if (localTest) return localTest;
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
@@ -452,10 +485,17 @@ export class ContentService {
         console.warn('Falling back for test by id:', e);
       }
     }
-    return ALL_TESTS.find((t) => t.id === id);
+    return undefined;
   }
 
   static async getQuestionsForTest(testId: string): Promise<Question[]> {
+    if (testId === 'ugc-net-p1-diagnostic-15') {
+      return UGC_NET_QUESTIONS.filter((q) => q.is_free_preview);
+    }
+    if (testId === 'ugc-net-p1-full-starter') {
+      return UGC_NET_QUESTIONS;
+    }
+
     const allPublished = await this.getQuestions();
 
     // BPSC TRE Shift Tests (Strictly Class 11-12 PGT Computer Science — 80 Core CS Qs each)
