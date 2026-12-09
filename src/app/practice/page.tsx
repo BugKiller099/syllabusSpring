@@ -1,7 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
-import { Clock, ArrowRight } from 'lucide-react';
+import { cookies } from 'next/headers';
+import { Clock, ArrowRight, Lock, Sparkles } from 'lucide-react';
 import { ContentService } from '@/lib/services/contentService';
+import { resolveEntitlements } from '@/lib/billing/entitlementsCore.mjs';
+import type { PlanTier } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +16,10 @@ export default async function PracticeCatalogPage({
   searchParams: Promise<{ exam?: string }>;
 }) {
   const sp = await searchParams;
+  const cookieStore = await cookies();
+  const planTier = (cookieStore.get('paper1_demo_plan')?.value || 'free') as PlanTier;
+  const entitlements = resolveEntitlements(planTier);
+  const isPro = entitlements.isPro;
   const activeSlug = sp.exam || 'ugc-net';
   const exam =
     (await ContentService.getExamBySlug(activeSlug)) ||
@@ -52,6 +59,7 @@ export default async function PracticeCatalogPage({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {tests.map((test) => {
             const isFullLength = test.test_type === 'full_length';
+            const requiresPro = isNet && isFullLength && !isPro;
 
             return (
               <Card
@@ -60,9 +68,22 @@ export default async function PracticeCatalogPage({
               >
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <Badge variant={isFullLength ? 'default' : 'secondary'} className="capitalize">
-                      {test.test_type.replace('_', ' ')}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={isFullLength ? 'default' : 'secondary'} className="capitalize">
+                        {test.test_type.replace('_', ' ')}
+                      </Badge>
+                      {isNet && (
+                        requiresPro ? (
+                          <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-900 text-[11px]">
+                            <Lock className="h-3 w-3 mr-1" /> Pro Mock
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-800 text-[11px]">
+                            <Sparkles className="h-3 w-3 mr-1" /> Free Starter
+                          </Badge>
+                        )
+                      )}
+                    </div>
                     <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5" />
                       {test.duration_minutes} Mins
@@ -89,12 +110,28 @@ export default async function PracticeCatalogPage({
                     </div>
                   </div>
 
-                  <Link href={`/tests/${test.id}`} className="block">
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
-                      Start Test
-                      <ArrowRight className="h-4 w-4 ml-1.5" />
-                    </Button>
-                  </Link>
+                  {requiresPro ? (
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Link href="/pricing" className="flex-1">
+                        <Button className="w-full bg-amber-600 hover:bg-amber-700 text-white shadow-sm">
+                          <Lock className="h-4 w-4 mr-1.5" />
+                          Unlock Full 50-Q Mock
+                        </Button>
+                      </Link>
+                      <Link href={`/tests/${test.id}`}>
+                        <Button variant="outline" className="w-full sm:w-auto">
+                          Preview Sample
+                        </Button>
+                      </Link>
+                    </div>
+                  ) : (
+                    <Link href={`/tests/${test.id}`} className="block">
+                      <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+                        Start Test
+                        <ArrowRight className="h-4 w-4 ml-1.5" />
+                      </Button>
+                    </Link>
+                  )}
                 </CardContent>
               </Card>
             );

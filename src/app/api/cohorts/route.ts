@@ -41,7 +41,13 @@ export async function POST(request: NextRequest) {
           .eq('student_id', studentId);
         persisted = true;
       }
-      return NextResponse.json({ success: true, studentId, noteId, persisted });
+      const res = NextResponse.json({ success: true, studentId, noteId, persisted });
+      res.cookies.set(
+        'paper1_cohort_rescue',
+        JSON.stringify({ studentId, noteId, updatedAt: new Date().toISOString() }),
+        { path: '/', httpOnly: false, sameSite: 'lax', maxAge: 60 * 60 * 24 * 30 }
+      );
+      return res;
     }
 
     // Action 2: Create new Cohort batch
@@ -49,15 +55,42 @@ export async function POST(request: NextRequest) {
     const maxSeats = Math.max(5, Math.min(500, Number(body.maxSeats) || 50));
     const inviteCode = `NET-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
-    return NextResponse.json({
-      success: true,
-      cohort: {
-        id: `cohort-${Date.now()}`,
+    const cohortPayload = {
+      id: `cohort-${Date.now()}`,
+      name,
+      inviteCode,
+      maxSeats,
+    };
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (
+      user &&
+      supabaseUrl &&
+      serviceRole &&
+      !supabaseUrl.includes('placeholder') &&
+      !serviceRole.includes('placeholder')
+    ) {
+      const admin = createAdminClient();
+      await admin.from('cohorts').insert({
+        mentor_id: user.id,
         name,
-        inviteCode,
-        maxSeats,
-      },
+        invite_code: inviteCode,
+        max_seats: maxSeats,
+      });
+    }
+
+    const res = NextResponse.json({
+      success: true,
+      cohort: cohortPayload,
     });
+    res.cookies.set('paper1_cohort_registry', JSON.stringify(cohortPayload), {
+      path: '/',
+      httpOnly: false,
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 30,
+    });
+    return res;
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Failed to process cohort request';
     return NextResponse.json({ success: false, error: message }, { status: 400 });

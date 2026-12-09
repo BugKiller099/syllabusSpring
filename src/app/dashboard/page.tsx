@@ -7,7 +7,6 @@ import {
   Clock,
   Target,
   ArrowRight,
-  TrendingUp,
   AlertTriangle,
   Bookmark,
   FileQuestion,
@@ -21,6 +20,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { StudentSidebar } from '@/components/navigation/StudentSidebar';
+import { CohortJoinBanner, type JoinedCohortInfo } from '@/components/cohorts/CohortJoinBanner';
 import { ContentService } from '@/lib/services/contentService';
 import { generateDailyPracticeQueue } from '@/lib/services/adaptiveSequencerCore.mjs';
 import {
@@ -39,7 +39,13 @@ export default async function DashboardPage({
   const sp = await searchParams;
   const cookieStore = await cookies();
   const profileCookie = cookieStore.get('paper1_learner_profile')?.value;
-  let learnerProfile: any = null;
+  let learnerProfile: {
+    background_track?: 'other' | 'language' | 'polity' | 'tech' | 'commerce';
+    pace_tier?: 'foundation' | 'steady' | 'sprint';
+    curated_unit_order?: string[];
+    diagnostic_scores?: Record<string, number>;
+    daily_minutes?: number;
+  } | null = null;
   if (profileCookie) {
     try {
       learnerProfile = JSON.parse(profileCookie);
@@ -49,7 +55,10 @@ export default async function DashboardPage({
   }
 
   const telemetryCookie = cookieStore.get('paper1_recent_telemetry')?.value;
-  let recentTelemetry: any = null;
+  let recentTelemetry: {
+    totalTimeSec?: number;
+    responses?: Array<{ isCorrect?: boolean }>;
+  } | null = null;
   if (telemetryCookie) {
     try {
       recentTelemetry = JSON.parse(telemetryCookie);
@@ -84,9 +93,35 @@ export default async function DashboardPage({
   const telemetryResponses = Array.isArray(recentTelemetry?.responses) ? recentTelemetry.responses : [];
   const attemptedCount = telemetryResponses.length > 0 ? telemetryResponses.length : 14;
   const correctCount = telemetryResponses.length > 0
-    ? telemetryResponses.filter((r: any) => r.isCorrect).length
+    ? telemetryResponses.filter((r) => Boolean(r?.isCorrect)).length
     : 11;
   const liveAccuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+
+  let initialCohort: JoinedCohortInfo | null = null;
+  const joinedCohortRaw = cookieStore.get('paper1_joined_cohort')?.value;
+  if (joinedCohortRaw) {
+    try {
+      initialCohort = JSON.parse(joinedCohortRaw);
+    } catch {
+      initialCohort = null;
+    }
+  }
+
+  let rescueNoteIdOverride: string | null = null;
+  let rescueNoteTitleOverride: string | null = null;
+  const rescueRaw = cookieStore.get('paper1_cohort_rescue')?.value;
+  if (rescueRaw) {
+    try {
+      const parsedRescue = JSON.parse(rescueRaw);
+      if (parsedRescue?.noteId) {
+        rescueNoteIdOverride = parsedRescue.noteId;
+        rescueNoteTitleOverride =
+          UGC_NET_NOTES.find((n) => n.id === parsedRescue.noteId)?.title || null;
+      }
+    } catch {
+      // Ignore malformed rescue cookie
+    }
+  }
 
   const userStats = {
     syllabusCompletion: isNet ? Math.min(100, Math.round((Object.keys(learnerProfile?.diagnostic_scores || {}).length / 10) * 100)) : 25,
@@ -135,7 +170,9 @@ export default async function DashboardPage({
               <GraduationCap className="h-3.5 w-3.5" />
               <span>
                 Target: {exam?.name || 'UGC NET Paper 1'}
-                {learnerProfile ? ` • Track: ${learnerProfile.background_track.toUpperCase()} (${learnerProfile.pace_tier})` : ''}
+                {learnerProfile
+                  ? ` • Track: ${(learnerProfile.background_track || 'other').toUpperCase()} (${learnerProfile.pace_tier || 'foundation'})`
+                  : ''}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
@@ -195,7 +232,7 @@ export default async function DashboardPage({
                 className="mt-2"
               />
               <p className="text-xs text-slate-500 mt-2">
-                60% of today's target achieved
+                60% of today&apos;s target achieved
               </p>
             </CardContent>
           </Card>
@@ -318,6 +355,14 @@ export default async function DashboardPage({
               </CardContent>
             </Card>
           </div>
+        )}
+
+        {isNet && (
+          <CohortJoinBanner
+            initialCohort={initialCohort}
+            rescueNoteIdOverride={rescueNoteIdOverride}
+            rescueNoteTitleOverride={rescueNoteTitleOverride}
+          />
         )}
 
         {/* 2-Column Section: Strong vs Weak Chapters & Quick Actions */}

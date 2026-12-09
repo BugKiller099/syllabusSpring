@@ -8,6 +8,35 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
+
+function loadRazorpayCheckoutScript(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+    );
+    if (existing) {
+      existing.addEventListener('load', () => resolve(true), { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export function PricingClient({ currentPlan }: { currentPlan: PlanTier }) {
   const [activePlan, setActivePlan] = useState<PlanTier>(currentPlan);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -75,9 +104,47 @@ export function PricingClient({ currentPlan }: { currentPlan: PlanTier }) {
       });
       const data = await res.json();
       if (data.mode === 'razorpay_live') {
-        setStatusMessage(
-          `Razorpay Order ${data.orderId} created for ₹${data.plan.amountInr}. Wire client window.Razorpay handler with key ${data.keyId}.`
-        );
+        const scriptReady = await loadRazorpayCheckoutScript();
+        if (!scriptReady || !window.Razorpay) {
+          setStatusMessage(
+            `Order ${data.orderId} ready, but Razorpay Checkout script could not load. Check network access.`
+          );
+          return;
+        }
+
+        const rzp = new window.Razorpay({
+          key: data.keyId,
+          amount: data.amountPaise,
+          currency: data.currency || 'INR',
+          name: 'SyllabusSetu UGC NET',
+          description: data.plan.name,
+          order_id: data.orderId,
+          handler: async (response: {
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+          }) => {
+            const verifyRes = await fetch('/api/billing/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                orderId: response.razorpay_order_id,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
+                planTier: planId,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyRes.ok && verifyData.verified) {
+              setActivePlan(planId);
+              setStatusMessage(`Payment verified! "${data.plan.name}" is now active.`);
+            } else {
+              setStatusMessage(verifyData.error || 'Payment verification failed');
+            }
+          },
+          theme: { color: '#2563eb' },
+        });
+        rzp.open();
       } else if (data.activated) {
         setActivePlan(planId);
         setStatusMessage(
