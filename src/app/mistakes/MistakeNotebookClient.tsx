@@ -1,14 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
-  AlertTriangle,
-  RotateCcw,
   CheckCircle2,
-  Filter,
-  Bookmark,
-  Sparkles,
   BookOpen,
+  ArrowUpRight,
+  Save,
 } from 'lucide-react';
 import { Question, ErrorCategory } from '@/types/database';
 import { Badge } from '@/components/ui/badge';
@@ -16,12 +14,16 @@ import { Button } from '@/components/ui/button';
 import { QuestionCard } from '@/components/questions/QuestionCard';
 import { cn } from '@/lib/utils';
 
-interface MistakeItem {
+export interface MistakeItem {
   id: string;
   question: Question;
   errorCategory: ErrorCategory;
   personalNote: string;
   isReviewed: boolean;
+  remediationNoteId?: string;
+  remediationNoteTitle?: string;
+  unitName?: string;
+  isLiveTelemetry?: boolean;
 }
 
 interface MistakeNotebookClientProps {
@@ -32,11 +34,45 @@ export function MistakeNotebookClient({ initialMistakes }: MistakeNotebookClient
   const [mistakes, setMistakes] = useState<MistakeItem[]>(initialMistakes);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [filterReviewed, setFilterReviewed] = useState<'all' | 'pending' | 'reviewed'>('pending');
+  const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
 
-  const toggleReviewed = (id: string) => {
-    setMistakes((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, isReviewed: !m.isReviewed } : m))
-    );
+  const persistMistakeUpdate = async (item: MistakeItem) => {
+    setSavingId(item.id);
+    try {
+      await fetch('/api/mistakes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: item.id,
+          questionId: item.question.id,
+          errorCategory: item.errorCategory,
+          personalNote: item.personalNote,
+          isReviewed: item.isReviewed,
+        }),
+      });
+    } catch {
+      // Optimistic local state already applied
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const toggleReviewed = async (id: string) => {
+    const target = mistakes.find((m) => m.id === id);
+    if (!target) return;
+    const updated: MistakeItem = { ...target, isReviewed: !target.isReviewed };
+    setMistakes((prev) => prev.map((m) => (m.id === id ? updated : m)));
+    await persistMistakeUpdate(updated);
+  };
+
+  const savePersonalNote = async (id: string) => {
+    const target = mistakes.find((m) => m.id === id);
+    if (!target) return;
+    const noteText = (draftNotes[id] ?? target.personalNote).trim();
+    const updated: MistakeItem = { ...target, personalNote: noteText };
+    setMistakes((prev) => prev.map((m) => (m.id === id ? updated : m)));
+    await persistMistakeUpdate(updated);
   };
 
   const filtered = mistakes.filter((m) => {
@@ -100,7 +136,7 @@ export function MistakeNotebookClient({ initialMistakes }: MistakeNotebookClient
         <div className="flex items-center gap-2 text-xs w-full sm:w-auto">
           <select
             value={filterReviewed}
-            onChange={(e) => setFilterReviewed(e.target.value as any)}
+            onChange={(e) => setFilterReviewed(e.target.value as 'all' | 'pending' | 'reviewed')}
             className="w-full sm:w-auto rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700 text-xs"
           >
             <option value="pending">Awaiting Revision</option>
@@ -130,12 +166,22 @@ export function MistakeNotebookClient({ initialMistakes }: MistakeNotebookClient
               key={item.id}
               className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4"
             >
-              {/* Category Tag & Personal Note */}
+              {/* Category Tag & Action Links */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800 font-bold text-xs">
                     {categoryLabels[item.errorCategory]}
                   </Badge>
+                  {item.isLiveTelemetry && (
+                    <Badge variant="outline" className="border-blue-200 bg-blue-50 text-blue-800 text-[11px]">
+                      Live Test Mistake
+                    </Badge>
+                  )}
+                  {item.unitName && (
+                    <Badge variant="outline" className="border-slate-200 bg-slate-50 text-slate-700 text-[11px]">
+                      {item.unitName}
+                    </Badge>
+                  )}
                   {item.isReviewed && (
                     <Badge variant="published" className="text-xs">
                       Reviewed & Mastered
@@ -143,23 +189,57 @@ export function MistakeNotebookClient({ initialMistakes }: MistakeNotebookClient
                   )}
                 </div>
 
-                <Button
-                  size="sm"
-                  variant={item.isReviewed ? 'outline' : 'secondary'}
-                  onClick={() => toggleReviewed(item.id)}
-                  className="text-xs"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-emerald-600" />
-                  {item.isReviewed ? 'Mark as Needs Practice' : 'Mark as Reviewed'}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {item.remediationNoteId && (
+                    <Link href={`/notes/ugc-net?note=${item.remediationNoteId}`}>
+                      <Button size="sm" variant="outline" className="text-xs border-indigo-200 text-indigo-700 hover:bg-indigo-50">
+                        <BookOpen className="h-3.5 w-3.5 mr-1" />
+                        Open Layer-1 Concept Card
+                        <ArrowUpRight className="h-3 w-3 ml-1" />
+                      </Button>
+                    </Link>
+                  )}
+                  <Button
+                    size="sm"
+                    variant={item.isReviewed ? 'outline' : 'secondary'}
+                    onClick={() => toggleReviewed(item.id)}
+                    disabled={savingId === item.id}
+                    className="text-xs"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-emerald-600" />
+                    {item.isReviewed ? 'Mark as Needs Practice' : 'Mark as Reviewed'}
+                  </Button>
+                </div>
               </div>
 
               {/* Personal Learning Note */}
-              {item.personalNote && (
-                <div className="rounded-lg bg-amber-50/70 border border-amber-200/70 p-3 text-xs text-amber-950">
-                  <span className="font-bold">Your Personal Note:</span> {item.personalNote}
+              <div className="rounded-lg bg-amber-50/70 border border-amber-200/70 p-3 text-xs text-amber-950 space-y-2">
+                {item.personalNote && (
+                  <div>
+                    <span className="font-bold">Your Personal Note:</span> {item.personalNote}
+                  </div>
+                )}
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={draftNotes[item.id] ?? item.personalNote}
+                    onChange={(e) => setDraftNotes((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                    placeholder="Write your takeaway rule to avoid this trap next time..."
+                    className="flex-1 rounded-md border border-amber-200 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => savePersonalNote(item.id)}
+                    disabled={savingId === item.id}
+                    className="text-xs bg-white border-amber-300 text-amber-900 hover:bg-amber-100"
+                  >
+                    <Save className="h-3.5 w-3.5 mr-1" />
+                    Save Note
+                  </Button>
                 </div>
-              )}
+              </div>
 
               {/* Question Card */}
               <QuestionCard

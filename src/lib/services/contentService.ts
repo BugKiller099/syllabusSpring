@@ -492,6 +492,9 @@ export class ContentService {
     if (testId === 'ugc-net-p1-diagnostic-15') {
       return UGC_NET_QUESTIONS.filter((q) => q.is_free_preview);
     }
+    if (testId === 'ugc-net-p1-di-rc-clinic') {
+      return UGC_NET_QUESTIONS.filter((q) => q.format_archetype === 'rc_passage' || q.format_archetype === 'di_caselet');
+    }
     if (testId === 'ugc-net-p1-full-starter') {
       return UGC_NET_QUESTIONS;
     }

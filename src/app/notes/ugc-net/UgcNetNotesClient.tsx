@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Languages, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
+import { Languages, ShieldCheck, ArrowRight, Sparkles, Lock } from 'lucide-react';
 import type { RevisionNote, Subject, Topic } from '@/types/database';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { MarkdownView } from '@/components/ui/markdown-view';
 import {
   InteractiveBaseConverter,
+  InteractiveCommunicationModels,
+  InteractiveDiDrill,
   InteractiveSquareOfOpposition,
 } from '@/components/notes/InteractiveVisuals';
 import { cn } from '@/lib/utils';
@@ -18,13 +20,25 @@ interface UgcNetNotesClientProps {
   notes: RevisionNote[];
   subjects: Subject[];
   topics: Topic[];
+  isPro?: boolean;
+  initialNoteId?: string;
 }
 
-export function UgcNetNotesClient({ notes, subjects, topics }: UgcNetNotesClientProps) {
+export function UgcNetNotesClient({
+  notes,
+  subjects,
+  topics,
+  isPro = false,
+  initialNoteId,
+}: UgcNetNotesClientProps) {
+  const matchedInitial = initialNoteId && notes.some((n) => n.id === initialNoteId)
+    ? initialNoteId
+    : notes[0]?.id || '';
   const [medium, setMedium] = useState<'both' | 'en' | 'hi'>('both');
-  const [activeNoteId, setActiveNoteId] = useState<string>(notes[0]?.id || '');
+  const [activeNoteId, setActiveNoteId] = useState<string>(matchedInitial);
 
   const activeNote = notes.find((n) => n.id === activeNoteId) || notes[0];
+  const isLockedNote = Boolean(activeNote && activeNote.is_free_preview === false && !isPro);
   const topicById = new Map(topics.map((t) => [t.id, t]));
 
   return (
@@ -81,9 +95,16 @@ export function UgcNetNotesClient({ notes, subjects, topics }: UgcNetNotesClient
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="outline" className="text-[10px]">
-                    {n.note_layer === 'layer1_foundation' ? 'Layer 1 Concept' : 'Rapid Fire'}
-                  </Badge>
+                  <div className="flex items-center gap-1.5">
+                    <Badge variant="outline" className="text-[10px]">
+                      {n.note_layer === 'layer1_foundation' ? 'Layer 1 Concept' : 'Rapid Fire'}
+                    </Badge>
+                    {n.is_free_preview === false && !isPro && (
+                      <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900">
+                        <Lock className="h-2.5 w-2.5 mr-0.5" /> Pro
+                      </Badge>
+                    )}
+                  </div>
                   {n.diagram_component && (
                     <span className="text-[10px] font-semibold text-indigo-700 flex items-center gap-0.5">
                       <Sparkles className="h-3 w-3" /> Interactive
@@ -104,33 +125,61 @@ export function UgcNetNotesClient({ notes, subjects, topics }: UgcNetNotesClient
                 <CardTitle className="text-lg">{activeNote.title}</CardTitle>
               </CardHeader>
               <CardContent className="p-6 space-y-6">
-                {(medium === 'both' || medium === 'en') && (
-                  <div>
-                    <Badge variant="outline" className="mb-2 text-[11px]">English Technical Core</Badge>
-                    <MarkdownView content={activeNote.content} />
+                {isLockedNote ? (
+                  <div className="space-y-4">
+                    <div className="opacity-75 pointer-events-none select-none">
+                      <Badge variant="outline" className="mb-2 text-[11px]">Preview Snippet</Badge>
+                      <MarkdownView content={activeNote.content.split('\n').slice(0, 4).join('\n')} />
+                    </div>
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-5 space-y-3">
+                      <div className="flex items-center gap-2 text-amber-950 font-bold text-sm">
+                        <Lock className="h-4 w-4 text-amber-700" />
+                        <span>Paper 1 Pro Card (₹499 Cycle Pass)</span>
+                      </div>
+                      <p className="text-xs text-amber-900 leading-relaxed">
+                        Free Starter includes 8 core Layer-1 bilingual cards and both interactive Logic & ICT diagrams. Upgrade to Paper 1 Pro to unlock all rapid-fire sheets, Communication & Higher Ed deep cards, and unlimited PYQs.
+                      </p>
+                      <Link href="/pricing" className="inline-block">
+                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white text-xs">
+                          Unlock All Bilingual Cards
+                          <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
+                ) : (
+                  <>
+                    {(medium === 'both' || medium === 'en') && (
+                      <div>
+                        <Badge variant="outline" className="mb-2 text-[11px]">English Technical Core</Badge>
+                        <MarkdownView content={activeNote.content} />
+                      </div>
+                    )}
+
+                    {(medium === 'both' || medium === 'hi') && activeNote.content_hi && (
+                      <div className="rounded-xl bg-amber-50/50 border border-amber-200/80 p-4">
+                        <Badge variant="outline" className="mb-2 text-[11px] bg-white text-amber-900 border-amber-200">
+                          हिन्दी वैचारिक व्याख्या (Verified Terminology)
+                        </Badge>
+                        <MarkdownView content={activeNote.content_hi} />
+                      </div>
+                    )}
+
+                    {activeNote.diagram_component === 'square_of_opposition' && <InteractiveSquareOfOpposition />}
+                    {activeNote.diagram_component === 'base_converter' && <InteractiveBaseConverter />}
+                    {activeNote.diagram_component === 'communication_models' && <InteractiveCommunicationModels />}
+                    {activeNote.diagram_component === 'di_approximation' && <InteractiveDiDrill />}
+
+                    <div className="flex justify-end pt-2 border-t border-slate-100">
+                      <Link href="/practice?exam=ugc-net">
+                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+                          Practice Verified PYQs on This Unit
+                          <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </>
                 )}
-
-                {(medium === 'both' || medium === 'hi') && activeNote.content_hi && (
-                  <div className="rounded-xl bg-amber-50/50 border border-amber-200/80 p-4">
-                    <Badge variant="outline" className="mb-2 text-[11px] bg-white text-amber-900 border-amber-200">
-                      हिन्दी वैचारिक व्याख्या (Verified Terminology)
-                    </Badge>
-                    <MarkdownView content={activeNote.content_hi} />
-                  </div>
-                )}
-
-                {activeNote.diagram_component === 'square_of_opposition' && <InteractiveSquareOfOpposition />}
-                {activeNote.diagram_component === 'base_converter' && <InteractiveBaseConverter />}
-
-                <div className="flex justify-end pt-2 border-t border-slate-100">
-                  <Link href="/practice?exam=ugc-net">
-                    <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
-                      Practice Verified PYQs on This Unit
-                      <ArrowRight className="h-3.5 w-3.5 ml-1" />
-                    </Button>
-                  </Link>
-                </div>
               </CardContent>
             </Card>
           )}

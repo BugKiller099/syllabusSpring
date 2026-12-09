@@ -202,3 +202,119 @@ export function InteractiveBaseConverter() {
     </Card>
   );
 }
+
+export function InteractiveCommunicationModels() {
+  const [mode, setMode] = useState<'linear' | 'circular' | 'ecological'>('linear');
+  const models = {
+    linear: {
+      title: 'Linear Models (Aristotle, Lasswell 1948, Shannon-Weaver 1949, Berlo SMCR)',
+      flow: ['Sender / Source', 'Encoder', 'Channel (+ Noise)', 'Decoder', 'Receiver'],
+      keyNote: 'One-way transmission. Shannon & Weaver formally introduced Channel Noise; Lasswell asked "Who says What in Which Channel to Whom with What Effect?".',
+    },
+    circular: {
+      title: 'Interactive / Circular Model (Osgood & Schramm 1954)',
+      flow: ['Participant A (Encode/Interpret/Decode)', 'Message + Feedback Loop', 'Participant B (Encode/Interpret/Decode)'],
+      keyNote: 'Shared Field of Experience replaces passive reception—every listener also encodes feedback continuously.',
+    },
+    ecological: {
+      title: 'Ecological & Gatekeeping Model (Westley & MacLean 1957)',
+      flow: ['Environmental Events (X1..Xn)', 'Advocate (A) -> Gatekeeper/Channel (C)', 'Audience (B) Feedback'],
+      keyNote: 'Explains how Mass Media editors/gatekeepers filter and shape multi-source events before reaching audiences.',
+    },
+  };
+  const current = models[mode];
+
+  return (
+    <Card className="border-sky-200 bg-gradient-to-br from-sky-50/40 to-white">
+      <CardHeader className="pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-base">Interactive Communication Model Switcher</CardTitle>
+          <div className="flex gap-1">
+            {([
+              { id: 'linear', label: 'Linear (1949)' },
+              { id: 'circular', label: 'Circular (1954)' },
+              { id: 'ecological', label: 'Gatekeeping (1957)' },
+            ] as const).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setMode(m.id)}
+                className={cn(
+                  'px-2.5 py-1 rounded-lg text-xs font-semibold border',
+                  mode === m.id ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-200'
+                )}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="text-xs font-bold text-slate-900">{current.title}</div>
+        <div className="flex flex-wrap items-center gap-2">
+          {current.flow.map((node, i) => (
+            <React.Fragment key={node}>
+              <span className="rounded-lg bg-white border border-sky-200 px-2.5 py-1.5 text-xs font-semibold text-sky-900 shadow-2xs">
+                {node}
+              </span>
+              {i < current.flow.length - 1 && <span className="text-sky-600 font-bold">→</span>}
+            </React.Fragment>
+          ))}
+        </div>
+        <p className="text-xs text-slate-600">{current.keyNote}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function InteractiveDiDrill() {
+  const [oldVal, setOldVal] = useState(80);
+  const [newVal, setNewVal] = useState(120);
+  const pctChange = oldVal > 0 ? (((newVal - oldVal) / oldVal) * 100).toFixed(1) : '0.0';
+  const wrongReverse = newVal > 0 ? (((newVal - oldVal) / newVal) * 100).toFixed(1) : '0.0';
+
+  return (
+    <Card className="border-amber-200 bg-gradient-to-br from-amber-50/40 to-white">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-base">DI Percentage Change vs Base-Year Trap Explorer</CardTitle>
+          <Badge variant="outline" className="text-amber-800 bg-amber-50 border-amber-200">
+            Mental Math Guard
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3 text-xs">
+        <div className="grid grid-cols-2 gap-3 max-w-sm">
+          <label className="space-y-1">
+            <span className="font-semibold text-slate-700 block">Base Year Value</span>
+            <input
+              type="number"
+              value={oldVal}
+              onChange={(e) => setOldVal(Math.max(1, Number(e.target.value) || 1))}
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="font-semibold text-slate-700 block">Target Year Value</span>
+            <input
+              type="number"
+              value={newVal}
+              onChange={(e) => setNewVal(Math.max(0, Number(e.target.value) || 0))}
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono"
+            />
+          </label>
+        </div>
+        <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1 font-mono">
+          <div className="text-emerald-700 font-bold">
+            Correct % Growth = ({newVal} − {oldVal}) / {oldVal} × 100 = {pctChange}%
+          </div>
+          <div className="text-rose-600">
+            Common NTA Trap (wrong base {newVal}): {wrongReverse}%
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+

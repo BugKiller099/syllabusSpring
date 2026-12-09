@@ -12,7 +12,8 @@ export const WATERMARK_PATTERNS = [
   /List\s+of\s+Universities\s*\|\s*free/gi,
   />>\s*(?:UEC\s*PDF|Online\s*Converter)/gi,
   /\.place_\d+/gi,
-  /PROFESSORS?\s+ADDA\s*\d{0,4}[\s\S]{0,220}?(?:7690022111|9216228788)/gi,
+  /PROFESSORS?\s+ADDA\s*\d{0,4}[\s\S]{0,240}?(?:7690022111|9216228788)/gi,
+  /^\s*PROFESSORS?\s+ADDA.*$/gim,
   /PAID\s+STUDENTS\s+BENEFITS[\s\S]{0,450}?(?:9216228788|7690022111)/gi,
   /professorsadda\S*/gi,
 ];
@@ -118,6 +119,21 @@ export function classifyPaper1Unit(text, fallbackUnitSlug = 'ugc-unit-1-teaching
   return bestSlug;
 }
 
+function bannerToUnitSlug(bannerLine) {
+  const b = bannerLine.toLowerCase();
+  if (/teaching/.test(b)) return 'ugc-unit-1-teaching';
+  if (/research/.test(b)) return 'ugc-unit-2-research';
+  if (/comprehension|passage/.test(b)) return 'ugc-unit-3-comprehension';
+  if (/communication/.test(b)) return 'ugc-unit-4-communication';
+  if (/math/.test(b)) return 'ugc-unit-5-math';
+  if (/logical/.test(b)) return 'ugc-unit-6-logic';
+  if (/data interpretation/.test(b)) return 'ugc-unit-7-di';
+  if (/ict/.test(b)) return 'ugc-unit-8-ict';
+  if (/people|environment/.test(b)) return 'ugc-unit-9-environment';
+  if (/higher education/.test(b)) return 'ugc-unit-10-higher-ed';
+  return null;
+}
+
 /**
  * Detects question format archetype from raw question text.
  * @param {string} stem
@@ -134,7 +150,9 @@ export function detectQuestionArchetype(stem) {
 }
 
 /**
- * Parses sanitized text blocks into structured pending_review PYQ candidates.
+ * Parses sanitized text blocks into structured pending_review PYQ candidates
+ * using a stateful line scanner that keeps numbered Explanation bullets intact
+ * and handles both `Answer: (2)` and `Correct Answer: 2 (...)` formats.
  * @param {string} rawText
  * @param {{ examName?: string, defaultYear?: number }} [opts]
  */
@@ -142,29 +160,88 @@ export function parseSanitizedPyqBlocks(rawText, opts = {}) {
   const cleaned = stripCoachingArtifacts(rawText);
   const examName = opts.examName || 'UGC NET Paper 1';
   const defaultYear = opts.defaultYear || 2024;
+  const keyMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', A: 'A', B: 'B', C: 'C', D: 'D' };
 
-  // Split by question markers: "Q.1", "Q1.", or numbered lines "\n5. " followed by capitalized stem
-  const blocks = cleaned
-    .split(/(?=(?:^|\n)\s*(?:Q\.?\s*\d{1,3}[\s.:)]|\d{1,3}\.\s+(?=[A-Z"(])))/g)
-    .map((b) => b.trim())
-    .filter(Boolean);
+  const lines = cleaned.split(/\r?\n/);
+  const rawRecords = [];
+  let current = null;
+  let inExplanation = false;
+  let currentSectionSlug = 'ugc-unit-1-teaching';
+
+  const isUnitBanner = (l) => /PYQs\s*\(UGC\s+NET/i.test(l);
+  const startQMatch = (l) => l.match(/^\s*(?:Q\.?\s*(\d{1,3})[\s.:)]+|(\d{1,3})\.\s+(?=[A-Z"“'(\[]))([\s\S]*)/);
+  const ansLineMatch = (l) => l.match(/^\s*(?:Correct\s+Answer|Answer|Ans|Correct\s*Option)\s*[:.-]\s*\(?([1-4A-D])\)?(.*)$/i);
+  const expHeaderMatch = (l) => /^\s*(?:Explanation|Solution)\s*[:.-]?/i.test(l);
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+
+    if (isUnitBanner(trimmed)) {
+      const detected = bannerToUnitSlug(trimmed);
+      if (detected) currentSectionSlug = detected;
+      inExplanation = false;
+      continue;
+    }
+
+    const ansM = ansLineMatch(trimmed);
+    if (ansM && current) {
+      current.correctKey = keyMap[ansM[1].toUpperCase()] || 'A';
+      inExplanation = true;
+      if (ansM[2]?.trim()) current.expLines.push(ansM[2].trim());
+      continue;
+    }
+
+    if (current && expHeaderMatch(trimmed)) {
+      inExplanation = true;
+      continue;
+    }
+
+    const qM = startQMatch(trimmed);
+    if (qM) {
+      const qNum = Number(qM[1] || qM[2]);
+      // While inside Explanation, "1. ...", "2. ..." are explanation bullets unless current already has >=4 options AND ans seen AND qNum > current.num
+      const looksLikeNewQuestion =
+        !current ||
+        (!inExplanation && qNum > 4) ||
+        (inExplanation && qNum > 1 && current.correctKey !== null && (qNum === current.originalNum + 1 || qNum >= 5)) ||
+        (trimmed.startsWith('Q'));
+
+      // Extra guard: don't treat option "1. ..." / "2. ..." / "3. ..." / "4. ..." as a new question!
+      const isOptionNumber = qNum >= 1 && qNum <= 4 && !trimmed.startsWith('Q') && current && !current.correctKey;
+
+      if (looksLikeNewQuestion && !isOptionNumber) {
+        if (current) rawRecords.push(current);
+        current = {
+          originalNum: qNum,
+          sectionSlug: currentSectionSlug,
+          bodyLines: [qM[3].trim()],
+          expLines: [],
+          correctKey: null,
+        };
+        inExplanation = false;
+        continue;
+      }
+    }
+
+    if (current) {
+      if (inExplanation) {
+        current.expLines.push(trimmed);
+      } else {
+        current.bodyLines.push(trimmed);
+      }
+    }
+  }
+  if (current) rawRecords.push(current);
+
   const items = [];
   let activePassageGroup = null;
   let groupCounter = 0;
 
-  for (const block of blocks) {
-    const qMatch = block.match(/^(?:Q\.?\s*)?(\d{1,3})[\s.:)]+([\s\S]+)/i);
-    if (!qMatch) continue;
+  for (const rec of rawRecords) {
+    const questionPart = rec.bodyLines.join('\n');
 
-    const originalNum = Number(qMatch[1]);
-    const body = qMatch[2];
-
-    // Cut explanation cleanly before matching answer options so solution bullets don't interfere
-    const ansHeaderMatch = body.match(/\n\s*(?:Answer|Ans|Correct\s*Option)\s*[:.-]\s*\(?([1-4A-D])\)?/i);
-    const questionPart = ansHeaderMatch ? body.slice(0, ansHeaderMatch.index) : body;
-    const postAnswerPart = ansHeaderMatch ? body.slice(ansHeaderMatch.index + ansHeaderMatch[0].length) : '';
-
-    // Support both "(1) ..." / "(A) ..." AND "1. ..." option formats
+    // Match "(1) ..." / "1. ..." option blocks
     const optRegex = /(?:^|\n)\s*(?:\(([1-4])\)|([1-4])\.)\s+([\s\S]*?)(?=(?:\n\s*(?:\([1-4]\)|[1-4]\.)\s+)|$)/g;
     const rawOptions = [];
     let firstOptIndex = questionPart.length;
@@ -172,11 +249,10 @@ export function parseSanitizedPyqBlocks(rawText, opts = {}) {
     while ((m = optRegex.exec(questionPart)) !== null) {
       if (rawOptions.length === 0) firstOptIndex = m.index;
       const numKey = m[1] || m[2];
-      const keyMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
       rawOptions.push({ key: keyMap[numKey] || 'A', text: m[3].trim() });
     }
 
-    // Fallback: (A)-(D) options when numbered (1)-(4) aren't used
+    // Fallback: (A)-(D) options
     if (rawOptions.length < 4) {
       rawOptions.length = 0;
       firstOptIndex = questionPart.length;
@@ -191,14 +267,9 @@ export function parseSanitizedPyqBlocks(rawText, opts = {}) {
     const stem = questionPart.slice(0, firstOptIndex).trim();
     if (stem.length < 15) continue;
 
-    const ansRaw = ansHeaderMatch ? ansHeaderMatch[1].toUpperCase() : 'A';
-    const keyMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', A: 'A', B: 'B', C: 'C', D: 'D' };
-    const correctKey = keyMap[ansRaw] || 'A';
-
-    const expMatch = postAnswerPart.match(/(?:Explanation|Solution)?\s*[:.-]?\s*([\s\S]+)$/i);
-    const explanation = expMatch ? expMatch[1].trim() : '';
-
-    const unitSlug = classifyPaper1Unit(stem);
+    const correctKey = rec.correctKey || 'A';
+    const explanation = rec.expLines.join('\n').trim();
+    const unitSlug = classifyPaper1Unit(stem, rec.sectionSlug || 'ugc-unit-1-teaching');
     const archetype = detectQuestionArchetype(stem);
     const flags = detectContentFlags(`${stem}\n${explanation}`);
 
@@ -214,7 +285,7 @@ export function parseSanitizedPyqBlocks(rawText, opts = {}) {
     items.push({
       examName,
       year: defaultYear,
-      originalQuestionNumber: originalNum,
+      originalQuestionNumber: rec.originalNum,
       unitSlug,
       archetype,
       passageGroupKey: activePassageGroup ? activePassageGroup.id : null,

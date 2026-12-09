@@ -133,6 +133,8 @@ test('7. Razorpay HMAC-SHA256 webhook verification & subscription expiry enforce
 
   const paySig = crypto.createHmac('sha256', 'key_sec').update('ord_1|pay_1').digest('hex');
   assert.strictEqual(verifyRazorpayPaymentSignature('ord_1', 'pay_1', paySig, 'key_sec'), true);
+  assert.strictEqual(verifyRazorpayPaymentSignature('ord_1', 'pay_tampered', paySig, 'key_sec'), false);
+  assert.strictEqual(verifyRazorpayPaymentSignature('ord_1', 'pay_1', 'deadbeef', 'key_sec'), false);
 
   const activePro = resolveEntitlements('pro_cycle', '2027-06-01T00:00:00.000Z', new Date('2026-12-08T00:00:00.000Z'));
   assert.strictEqual(activePro.isPro, true);
@@ -142,4 +144,48 @@ test('7. Razorpay HMAC-SHA256 webhook verification & subscription expiry enforce
   assert.strictEqual(expiredPro.isPro, false);
   assert.strictEqual(expiredPro.planTier, 'free');
   assert.strictEqual(expiredPro.dailyQuestionCap, 5);
+});
+
+test('8. Stateful Professors-Adda parser handles Correct Answer: <n> & preserves numbered explanations across Unit banners', () => {
+  const sample = `
+    Unit - IV Communication
+    12. Which model added the concept of noise in linear communication?
+    (1) Aristotle
+    (2) Shannon and Weaver
+    (3) Schramm
+    (4) Berlo
+    Correct Answer: 2 (Shannon & Weaver 1949)
+    Explanation:
+    1. Shannon and Weaver introduced noise in electrical & human channels.
+    2. Schramm introduced circular feedback.
+  `;
+  const parsed = parseSanitizedPyqBlocks(sample, { year: 2023 });
+  assert.strictEqual(parsed.length, 1);
+  assert.strictEqual(parsed[0].unitSlug, 'ugc-unit-4-communication');
+  assert.strictEqual(parsed[0].options.find((o) => o.is_correct)?.option_key, 'B');
+  assert.ok(parsed[0].explanation.includes('1. Shannon and Weaver'));
+  assert.ok(parsed[0].explanation.includes('2. Schramm'));
+});
+
+test('9. Phase 2 expanded UGC NET starter bank has >= 36 verified PYQs & Layer-1 cards across all 10 units', () => {
+  const src = fs.readFileSync(path.resolve('src/lib/services/ugcNetData.ts'), 'utf8');
+  const expectedNoteIds = [
+    'ugc-note-1',
+    'ugc-note-2',
+    'ugc-note-3',
+    'ugc-note-4',
+    'ugc-note-5',
+    'ugc-note-6a',
+    'ugc-note-6b',
+    'ugc-note-7',
+    'ugc-note-8',
+    'ugc-note-9',
+    'ugc-note-10',
+  ];
+  for (const id of expectedNoteIds) {
+    assert.ok(src.includes(`id: '${id}'`), `Missing Layer-1 note ${id}`);
+  }
+  assert.ok(src.includes("id: 'ugc-net-p1-di-rc-clinic'"), 'Missing DI/RC Split-Pane Clinic test');
+  const qIds = [...src.matchAll(/id:\s*'(ugc-q-[^']+)'/g)].map((m) => m[1]);
+  assert.ok(qIds.length >= 36, `Expected >= 36 UGC NET starter questions, found ${qIds.length}`);
 });
